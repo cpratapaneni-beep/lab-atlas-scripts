@@ -1,0 +1,9 @@
+{
+  "name": "atlas-pipeline-vectors",
+  "private": true,
+  "description": "Offline embedder for src/data/atlasvec.b64 (never shipped to the page).",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
+}

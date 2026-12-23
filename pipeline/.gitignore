@@ -1,0 +1,7 @@
+# offline caches and installs (never committed)
+.cache/
+vectors/node_modules/
+vectors/package-lock.json
+__pycache__/
+*.pyc
+out/

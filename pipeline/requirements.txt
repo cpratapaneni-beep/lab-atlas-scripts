@@ -1,0 +1,11 @@
+# Offline pipeline only (never shipped to the page). Python >= 3.10.
+# The core (pack.py, vectors.py, run_all.py, sources/nih|pubmed|mentoring) uses the standard library;
+# these are needed by the parts listed beside them.
+beautifulsoup4==4.15.0   # sources/faculty.py: non-SOM profile pages
+soupsieve==4.1.5         # (beautifulsoup4 dependency)
+requests==2.34.2         # optional: scripts/ helpers that use it; common.Http itself uses urllib
+numpy==2.4.6             # classify.py (ml/wetdry.py)
+scikit-learn==1.8.0      # classify.py (ml/wetdry.py fits its TF-IDF + logistic models)
+scipy==1.17.0            # (scikit-learn dependency)
+# System tools: pdftotext (poppler-utils) for the symposium books; node >= 18 for vectors/embed.mjs
+# (npm install --prefix pipeline/vectors pins @huggingface/transformers 3.8.1).

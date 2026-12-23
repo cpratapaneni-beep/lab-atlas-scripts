@@ -1,0 +1,6 @@
+numpy
+scipy
+scikit-learn
+openpyxl
+beautifulsoup4
+# optional: playwright (gdbbs_scrape.py can use it)

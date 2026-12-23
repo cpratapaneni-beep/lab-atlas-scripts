@@ -1,0 +1,5 @@
+cache/
+__pycache__/
+humanities_raw.json
+humanities_papers.json
+humanities_atlas.json
