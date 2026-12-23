@@ -4,6 +4,8 @@ These are the scripts the Lab Atlas team uses to collect and check the public in
 Lab Atlas. They run on our own computers. The website itself never runs them and never contacts these
 sources. It is one static HTML file built from their output. Its code is in [`website/`](website/).
 
+Other people's tools and resources connected to the project are listed in [`OUTSIDE_TOOLS.md`](OUTSIDE_TOOLS.md).
+
 For the overall picture, see the flow chart in `docs/lab_atlas_flow.pdf`.
 
 ## Sources we collect from
