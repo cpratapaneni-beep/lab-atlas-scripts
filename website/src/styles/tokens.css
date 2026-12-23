@@ -1,0 +1,104 @@
+/*@region s01-L28*/
+/* Inter, embedded so the file stays self-contained and renders identically
+   on a machine that has never installed it */
+
+
+:root{
+  color-scheme:dark;
+  /* Dark palette: 000829 is the deeper of the two, so it is the ground and
+     1C1D21 the raised surface - a navy floor with neutral graphite panels
+     sitting on it. The accent is the one warm thing on screen, which is why it
+     is reserved for interaction and never used for a lab setting. */
+  --ground:#000829; --surface:#1C1D21; --surface2:#24262c; --raise:#2c2f36;
+  --rule:#22293f; --rule-soft:#141a2e; --rule-2:#333a4a;
+  --ink:#eceae3; --ink2:#bcbdc0; --ink3:#93959c; --ink4:#7e808a; --ink5:#686b76;
+  --wet:#e0705a; --dry:#5fa8de; --hyb:#a98ad4; --none:#6b7280;
+  --wet2:#c9866a; --dry2:#7ba5c2; --emeritus:#c2a05e; --ug:#38b7d9;
+  --emory-edge:rgba(236,234,227,.92);
+  /* gold rather than the palette's pale yellow: same hue family, but dark
+     enough to sit alongside the stains instead of shouting over them, and
+     still 7.5:1 on the graphite surface so small labels stay readable */
+  --iodine:#D4A72C; --on-iodine:#14151a;
+  --pub:#b6c46a; --unit:#5fa8de;
+  --hover:#141a2e; --panel:#1C1D21; --sunk:#04102e; --sunk2:#161a26;
+  --mast-a:#1C1D21; --mast-b:#000829; --field:#14161c;
+  --rgb-ground:0,8,41; --rgb-panel:28,29,33; --rgb-surface:28,29,33;
+  --rgb-amber:212,167,44; --rgb-edge:130,140,160; --rgb-ring:125,135,155;
+  --rgb-ink:236,234,227; --rgb-lit:255,255,255; --rgb-scrim:0,4,20;
+  --inst-colors:#5fa8de,#d08a55,#cc5f74,#7fae5a,#a98ad4,#5fb0b8,#b09a63,#c2a05e,#8f95c8;
+  --edge-mix:1;
+  /* how much of a glyph's own pigment washes into its unfilled interior, so a
+     hollow state still reads as an object rather than a hole in the page */
+  --wash:.14; --gl-wash:.16;
+  --lift:none; --lift-2:none;
+  /* One family throughout; weight and tracking do the work a second face would.
+     Inter is embedded above, so this resolves identically on a machine that has
+     never installed it. */
+  /* One curve and three durations drive the whole page. The curve is the one
+     the page-load sequence already used; naming it stops each new component
+     from inventing its own feel. */
+  --ease:cubic-bezier(.2,.72,.2,1);
+  --ease-soft:cubic-bezier(.33,.9,.36,1);
+  --t-fast:.16s; --t-mid:.32s; --t-slow:.62s;
+  --serif:'Atlas Text',ui-sans-serif,system-ui,sans-serif;
+  --sans:'Atlas Text',ui-sans-serif,system-ui,sans-serif;
+  --mono:'Atlas Text',ui-monospace,monospace;
+}
+/* Light: white ground, 00171F ink, 00A7E1 accent. The accent is bright enough
+   to carry a fill but not small text, so a darkened cut of the same hue is used
+   wherever it has to be read rather than merely seen. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --ground:#ffffff; --surface:#ffffff; --surface2:#eef4f8; --raise:#e2ecf2;
+  --rule:#cfdee7; --rule-soft:#e6eef3; --rule-2:#b3c8d5;
+  --ink:#00171F; --ink2:#2c4450; --ink3:#546c78; --ink4:#6d8391; --ink5:#8399a6;
+  --wet:#a5381f; --dry:#15618f; --hyb:#5b3a8a; --none:#7d919e;
+  --wet2:#a05a44; --dry2:#4e83a3; --emeritus:#8a6a12; --ug:#0079a8;
+  --emory-edge:rgba(0,23,31,.2);
+  --iodine:#0079a8; --on-iodine:#ffffff;
+  --pub:#4c6b2c; --unit:#00A7E1;
+  --hover:#f0f7fa; --panel:#fbfdfe; --sunk:#eef4f8; --sunk2:#f5fafc;
+  --mast-a:#ffffff; --mast-b:#f2f8fb; --field:#ffffff;
+  --rgb-ground:255,255,255; --rgb-panel:251,253,254; --rgb-surface:255,255,255;
+  --rgb-amber:0,121,168; --rgb-edge:84,108,120; --rgb-ring:100,124,138;
+  --rgb-ink:0,23,31; --rgb-lit:0,12,18; --rgb-scrim:0,23,31;
+  --inst-colors:#00A7E1,#9a5316,#8c2f42,#456b2e,#5b3a8a,#0d6b59,#5d6a2c,#8a6a12,#54548a;
+  --edge-mix:1.9;
+  --wash:.16; --gl-wash:.19;
+  --lift:0 1px 2px rgba(0,23,31,.06);
+  --lift-2:0 4px 14px rgba(0,23,31,.10);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.5;
+  font-feature-settings:'cv05' 1,'ss03' 1;
+  -webkit-font-smoothing:antialiased;
+  display:grid;grid-template-rows:auto 1fr;overflow:hidden;
+}
+
+/*@endregion s01-L28*/
+/*@region s14-v113css-L4843*/
+/* light mode: cool white and navy with a royal-blue accent, in place of the ivory, gold and rust */
+:root[data-theme="light"]{
+  --ground:#f5f7fb; --surface:#ffffff; --surface2:#eef2f8; --raise:#e3e9f2; --panel:#ffffff; --sunk:#eef2f8; --hover:#edf2f9;
+  --rule:#d5dde9; --rule-soft:#e7ecf3; --rule-2:#bac7d8; --field:#ffffff;
+  --iodine:#2b50c8; --on-iodine:#ffffff; --rgb-amber:43,80,200; --accent:#2b50c8;
+  --wet:#b8233f; --wet2:#a8455a; --emeritus:#5a6b86;
+}
+:root[data-grad="on"][data-theme="light"]{ --iodine:#2b50c8; --on-iodine:#ffffff; --rgb-amber:43,80,200; }
+:root[data-theme="light"] body{background:var(--ground)!important}
+:root[data-theme="light"] #landing{background-color:#f5f7fb!important;--lp-accent:#2b50c8;--lp-cream:#ffffff;--lp-s1:#f5f7fb;--lp-card:#eef2f8;
+  --v89-wet:#b8233f;--v89-hyb:#6b47a8;--v89-dry:#15618f}
+:root[data-theme="light"] .v94-split{--w:#b8233f;--h:#6b47a8;--d:#15618f}
+:root[data-theme="light"] .lp-cards .lp-card-in,:root[data-theme="light"] .v89-lab{background:#ffffff}
+:root[data-theme="light"] .v95-sphere-tip{background:rgba(255,255,255,.97);border-color:rgba(43,80,200,.4)}
+:root[data-theme="light"] .lp-cta{background:#eef2f8!important}
+
+
+/*@endregion s14-v113css-L4843*/
+/*@region tokens-tail*/
+
+/*@endregion tokens-tail*/

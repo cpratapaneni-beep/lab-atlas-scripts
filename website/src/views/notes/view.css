@@ -1,0 +1,35 @@
+/*@region s01-L770*/
+/* supplemental notes: one tile that opens rather than six cards competing with
+   the ones a first-time reader actually needs */
+/* the two warnings are the page, not asides on it */
+/* Notes reads as a centered column: the two warnings are the whole page, so
+   nothing competes with them for the horizontal space. */
+#v-notes{max-width:72ch;margin-left:auto;margin-right:auto}
+#v-notes>.eyebrow,#v-notes>h2{text-align:center}
+#v-notes>.lede{text-align:center;margin-left:auto;margin-right:auto;max-width:58ch}
+#notesGrid{grid-template-columns:1fr;gap:0}
+.note-warn h3{font-size:18px;line-height:1.25}
+.note-warn b{color:var(--ink);font-weight:400}
+
+
+/*@endregion s01-L770*/
+/*@region s01-L933*/
+/* ---------- notes ---------- */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 40px;margin-top:20px}
+.note{padding:20px 0;border-top:1px solid var(--rule)}
+.note h3{font-size:18px;margin-bottom:7px;font-weight:600;letter-spacing:-.012em}
+.note p{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
+.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+.tbl th{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink3);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);font-weight:400}
+.tbl td{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule-soft);color:var(--ink2)}
+.tbl td.n{font-family:var(--mono);text-align:right;padding-right:18px}
+
+
+/*@endregion s01-L933*/
+/*@region s20-v119deg-L5053*/
+.note .v119-deg{display:block;margin:8px 0 0;padding-left:12px;border-left:2px solid var(--rule-soft)}.note .v119-deg b{color:var(--ink);font-weight:500}.note .v119-deg-after{display:block;margin-top:10px}
+/*@endregion s20-v119deg-L5053*/
+/*@region notes-tail*/
+
+/*@endregion notes-tail*/

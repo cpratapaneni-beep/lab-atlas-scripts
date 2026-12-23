@@ -1,0 +1,308 @@
+/*@region s01-L223*/
+/* ---------- atlas ---------- */
+/* ---------- title: the specimen panel ---------- */
+.hero{
+  display:grid;grid-template-columns:minmax(280px,1fr) minmax(330px,1.06fr);
+  gap:clamp(22px,3.6vw,54px);align-items:center;
+  padding:clamp(6px,1.6vh,20px) 0 clamp(10px,2vh,22px);
+}
+.hero-type{max-width:56ch}
+.hero h2{font-size:clamp(29px,3.9vw,45px);line-height:1.05;margin:9px 0 13px;
+  font-weight:600;letter-spacing:-.025em}
+.hw{display:inline-block;will-change:transform,opacity}
+.specimen{
+  margin:0;position:relative;border:1px solid var(--rule);background:var(--panel);box-shadow:var(--lift-2);
+  display:flex;flex-direction:column;min-width:0;
+}
+.specimen::before,.specimen::after{
+  content:'';position:absolute;width:7px;height:7px;border:1px solid var(--iodine);
+  opacity:.5;pointer-events:none;
+}
+.specimen::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.specimen::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.spec-head{
+  display:flex;align-items:baseline;gap:10px;padding:8px 12px 7px;
+  border-bottom:1px solid var(--rule-soft);
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);
+}
+.spec-head b{font-weight:400;color:var(--iodine);opacity:.85}
+.spec-head span{margin-left:auto;letter-spacing:.1em}
+#heroCanvas{display:block;width:100%;height:clamp(196px,25vh,254px);cursor:pointer}
+.spec-cap{
+  border-top:1px solid var(--rule-soft);padding:9px 12px 11px;min-height:104px;
+  font-size:12.5px;color:var(--ink2);line-height:1.45;
+}
+.spec-cap b{font-family:var(--serif);font-size:15px;font-weight:400;color:var(--ink)}
+.spec-cap i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink3);
+  letter-spacing:.08em;text-transform:uppercase;margin-left:8px}
+.spec-cap em{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+  font-style:normal;margin-top:3px;color:var(--ink3);font-size:12px}
+.spec-cap em b{font-family:var(--sans);font-size:12px;color:var(--ink2)}
+.spec-cta{
+  all:unset;cursor:pointer;display:inline-block;margin-top:7px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--iodine);border-bottom:1px solid rgba(var(--rgb-amber),.35);
+}
+.spec-cta:hover{border-bottom-color:var(--iodine)}
+@media(max-width:920px){
+  .hero{grid-template-columns:1fr;gap:22px}
+  .hero-type{max-width:none}
+}
+
+
+/*@endregion s01-L223*/
+/*@region s01-L287*/
+/* ---------- photography ----------
+   Nine different buildings, photographed on nine different days, will fight
+   both each other and the wet-dry palette if they are dropped in raw. So every
+   photograph on this page is passed through the same treatment: pulled down in
+   saturation, lifted slightly in contrast, and tinted toward the ground it sits
+   on. Pointing at one returns it to full color, which is the only place the
+   page lets an image shout. */
+.ph{
+  position:relative;overflow:hidden;background:var(--sunk);
+  border:1px solid var(--rule-soft);border-radius:2px;flex:none;
+}
+.ph img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  filter:saturate(.62) contrast(1.04);
+  transition:filter var(--t-mid) var(--ease),transform var(--t-slow) var(--ease);
+}
+:root[data-theme="dark"] .ph img{filter:saturate(.55) contrast(1.06) brightness(.86)}
+/* the tint is a pseudo-element rather than a filter so it can carry the theme's
+   own ground color and lift away on hover without touching the image itself */
+.ph::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--rgb-ground),.10),rgba(var(--rgb-ground),.34));
+  transition:opacity var(--t-mid) var(--ease);
+}
+.unit-row:hover .ph img,.open-photo:hover img{filter:none;transform:scale(1.03)}
+.unit-row:hover .ph::after,.open-photo:hover::after{opacity:.25}
+
+/* No photograph is better than a fake one. A slot with nothing in it prints the
+   unit's own short key on a ground taken from that institute's color - it
+   reads as a deliberate mark rather than as an image that failed to load. */
+.ph.empty{background:var(--sunk2)}
+.ph .mono{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;font-weight:600;
+  color:var(--ph-ink,var(--ink4));background:var(--ph-bg,transparent);
+}
+.ph.has-photo .mono{display:none}
+.ph.has-photo{background:var(--sunk)}
+
+/* the unit thumbnail */
+.unit-thumb{width:64px;aspect-ratio:4/3}
+@media(max-width:900px){.unit-thumb{width:44px}}
+
+/* the opening photograph. It sits beside the type, and the ridge keeps the full
+   width underneath it - the data visual is still the hero, the photograph is
+   the place. Below 1080px it is dropped rather than stacked, so the opening
+   stays one screen on a laptop and a phone. */
+.open-photo{
+  position:relative;overflow:hidden;border:1px solid var(--rule-soft);border-radius:2px;
+  background:var(--sunk);aspect-ratio:5/4;min-width:0;align-self:stretch;
+}
+.open-photo img{display:block;width:100%;height:100%;object-fit:cover;
+  filter:saturate(.62) contrast(1.04);
+  transition:filter var(--t-mid) var(--ease),transform var(--t-slow) var(--ease)}
+:root[data-theme="dark"] .open-photo img{filter:saturate(.55) contrast(1.06) brightness(.86)}
+.open-photo::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(200deg,rgba(var(--rgb-ground),.06),rgba(var(--rgb-ground),.40));
+  transition:opacity var(--t-mid) var(--ease);
+}
+.open-photo figcaption{
+  position:absolute;left:0;right:0;bottom:0;padding:10px 12px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:rgba(var(--rgb-lit),.82);z-index:1;
+}
+
+/*@endregion s01-L287*/
+/*@region s01-L363*/
+/* ---------- the opening ----------
+   The page's whole argument is one axis: whether a lab's own words put it at a
+   bench or at a keyboard. So the first screen is that axis, drawn from the
+   3,112 records the classifier could actually place, rather than a photograph
+   or a slogan. It earns the viewport because it is the thing being claimed. */
+.opening{
+  min-height:min(720px, calc(100svh - 132px));
+  display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,2.6vh,32px);
+  padding:clamp(8px,2.4vh,34px) 0 clamp(14px,2.4vh,26px);
+}
+/* the headline sets its own measure - a body-text column is far too narrow
+   for two lines of display type, and the break belongs where the .ln spans
+   put it rather than wherever the column happens to run out */
+.opening-in{max-width:min(100%,1120px)}
+.open-h{
+  font-family:var(--serif);font-size:clamp(34px,5.9vw,74px);line-height:1.03;
+  font-weight:600;letter-spacing:-.032em;margin:12px 0 0;text-wrap:balance;
+}
+.open-h .ln{display:block}
+/* the second line is the claim, so it carries the axis' own colours rather
+   than a highlight box */
+.open-h .axis-word{
+  background:linear-gradient(96deg,var(--wet) 4%,var(--hyb) 50%,var(--dry) 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  /* a descender-safe line box, because "axis" sits on the gradient */
+  padding-bottom:.06em;
+}
+.open-lede{
+  margin:clamp(14px,2vh,22px) 0 0;max-width:54ch;
+  font-size:clamp(15.5px,1.35vw,18px);line-height:1.55;color:var(--ink2);
+}
+.open-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,2.6vh,28px)}
+.open-cta .act{margin-top:0}
+
+/* the axis figure */
+.axis-fig{margin:0;position:relative;min-width:0}
+#axisCanvas{display:block;width:100%;height:clamp(132px,19vh,196px);cursor:default}
+.axis-cap{
+  display:flex;align-items:baseline;gap:14px;margin-top:9px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink4);
+}
+.axis-cap .axis-mid{margin:0 auto;letter-spacing:.09em;color:var(--ink3)}
+.axis-cap .wet{color:var(--wet)}
+.axis-cap .dry{color:var(--dry)}
+@media(max-width:760px){
+  .opening{min-height:0;justify-content:flex-start;gap:clamp(14px,2.4vh,26px);
+    padding-top:clamp(10px,2vh,20px)}
+}
+@media(max-width:620px){
+  /* the two ends of the axis stay at the two ends of the caption; the count
+     drops to its own line underneath rather than squeezing between them */
+  .axis-cap{flex-wrap:wrap;gap:7px 14px;justify-content:space-between}
+  .axis-cap .axis-mid{margin:0;order:3;width:100%;flex:1 0 100%}
+}
+
+/* metadata set apart by space rather than by a chain of middle dots: the
+   guidance rations the separator, and these strips had four or five of them */
+.gap{display:inline-block;width:18px}
+/* the caption's own hint, where the card used to carry a second "open in the
+   graph": the opening already has that button, and one intent gets one label */
+.spec-hint{
+  display:block;margin-top:8px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink5);
+}
+
+/* the opening's own entrance: one staged moment, then the page holds still */
+.open-el{opacity:0;transform:translateY(12px);filter:blur(5px);
+  animation:materialise var(--t-slow) var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes materialise{to{opacity:1;transform:none;filter:blur(0)}}
+
+.coverage{
+  display:flex;gap:26px;flex-wrap:wrap;margin:8px 0 8px;padding:15px 0;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.stat{display:flex;flex-direction:column;gap:3px}
+.stat b{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1}
+.stat span{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3)}
+.unit-list{margin-top:8px}
+.unit{border-bottom:1px solid var(--rule-soft)}
+.unit-row{
+  display:grid;grid-template-columns:22px 64px minmax(140px,1.15fr) minmax(180px,2.4fr) 96px 92px;
+  gap:16px;align-items:center;padding:13px 6px;cursor:pointer;transition:background var(--t-fast);
+}
+.unit-row:hover{background:var(--hover)}
+.unit-row .caret{font-family:var(--mono);color:var(--ink5);font-size:11px;transition:transform var(--t-fast)}
+.unit.open .caret{transform:rotate(90deg)}
+.unit-name{font-family:var(--serif);font-size:19px}
+.unit-name small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--ink3);margin-top:1px}
+.bar{height:9px;display:flex;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%}
+.bar i.u{background:repeating-linear-gradient(90deg,var(--rule-2) 0 3px,var(--rule-soft) 3px 6px)}
+.mini{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:6px;letter-spacing:.02em}
+.mini em{font-style:normal}
+.num-r{font-family:var(--mono);font-size:13px;text-align:right;color:var(--ink2)}
+.num-r small{display:block;font-size:10px;color:var(--ink5);letter-spacing:.08em;text-transform:uppercase}
+.subunits{display:none;padding:2px 0 14px 40px}
+.unit.open .subunits{display:block}
+.sub{
+  display:grid;grid-template-columns:minmax(130px,1fr) minmax(140px,1.9fr) 64px;gap:14px;
+  align-items:center;padding:7px 6px;cursor:pointer;border-left:1px solid var(--rule);
+  padding-left:16px;transition:background var(--t-fast),border-color var(--t-fast);
+}
+.sub:hover{background:var(--hover);border-left-color:var(--iodine)}
+.sub-name{font-size:14.5px;color:var(--ink2)}
+.sub .bar{height:6px}
+
+
+/*@endregion s01-L363*/
+/*@region s01-L969*/
+/* a unit opens by growing its own height rather than snapping */
+.subunits{display:grid;grid-template-rows:0fr;opacity:0;padding:0 0 0 40px;
+  transition:grid-template-rows var(--t-mid) cubic-bezier(.4,0,.15,1),opacity var(--t-mid) ease,padding-bottom var(--t-mid)}
+.subunits>.sub-in{overflow:hidden;min-height:0}
+.unit.open .subunits{grid-template-rows:1fr;opacity:1;padding-bottom:14px}
+.unit-row .caret{transition:transform var(--t-mid) cubic-bezier(.34,1.4,.5,1),color var(--t-fast)}
+.unit-row:hover .caret{color:var(--iodine)}
+
+.stat b{transition:color var(--t-fast)}
+.coverage:hover .stat b{color:var(--ink)}
+
+.scrim{transition:opacity var(--t-mid),backdrop-filter var(--t-mid)}
+.scrim.on{backdrop-filter:blur(2px)}
+.sheet.on>*{animation:sheetIn var(--t-slow) cubic-bezier(.2,.72,.2,1) backwards}
+@keyframes sheetIn{from{opacity:0;transform:translateY(10px)}}
+.sheet.on>*:nth-child(1){animation-delay:40ms}
+.sheet.on>*:nth-child(2){animation-delay:70ms}
+.sheet.on>*:nth-child(3){animation-delay:100ms}
+.sheet.on>*:nth-child(4){animation-delay:var(--t-fast)}
+.sheet.on>*:nth-child(5){animation-delay:var(--t-fast)}
+.sheet.on>*:nth-child(6){animation-delay:var(--t-fast)}
+.sheet.on>*:nth-child(7){animation-delay:220ms}
+.sheet.on>*:nth-child(8){animation-delay:var(--t-mid)}
+.sheet.on>*:nth-child(9){animation-delay:var(--t-mid)}
+.sheet.on>*:nth-child(n+10){animation-delay:var(--t-mid)}
+.sheet .x{transition:color var(--t-fast),transform var(--t-fast)}
+.sheet .x:hover{transform:rotate(90deg)}
+.chip{transition:border-color var(--t-fast),color var(--t-fast),transform var(--t-fast)}
+.chip:hover{border-color:var(--iodine);color:var(--ink);transform:translateY(-1px)}
+.act{transition:filter var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast)}
+.act:hover{transform:translateY(-1px)}
+.act:active{transform:translateY(0)}
+.act[disabled]{opacity:.4;cursor:default;transform:none;filter:none}
+.gsuggest.on{animation:viewIn .22s ease}
+.pager button{transition:color var(--t-fast),border-color var(--t-fast),transform var(--t-fast)}
+.pager button:not([disabled]):hover{transform:translateY(-1px)}
+
+
+/*@endregion s01-L969*/
+/*@region s01-L1154*/
+/* the bar is wiped in rather than grown, so nothing reflows while it draws */
+.unit-row .bar{transform:scaleX(0);transform-origin:left;
+  transition:transform var(--t-slow) var(--ease-soft) var(--rd,0s)}
+.reveal.seen .bar,.unit-row .bar.drawn{transform:none}
+
+/* light mode gets layered shadows instead of a hard rule - they sit on the
+   tinted ground without the edge clashing; dark mode keeps its hairlines,
+   where a shadow would be invisible anyway */
+:root[data-theme="light"] .specimen,
+:root[data-theme="light"] .gside,
+:root[data-theme="light"] .wiz,
+:root[data-theme="light"] .modal-in{
+  box-shadow:0 0 0 1px rgba(0,23,31,.055),0 1px 2px -1px rgba(0,23,31,.07),
+             0 8px 24px -8px rgba(0,23,31,.10);
+}
+:root[data-theme="light"] .specimen:hover{
+  box-shadow:0 0 0 1px rgba(0,23,31,.075),0 1px 2px -1px rgba(0,23,31,.09),
+             0 12px 30px -10px rgba(0,23,31,.13);
+}
+.specimen{transition:box-shadow var(--t-mid) var(--ease)}
+
+/* a scanned row gets an edge rather than a lift: it is a high-frequency
+   target, so the feedback has to be instant and quiet */
+.unit-row,.row,.sub{position:relative}
+.unit-row::before,.row::before{
+  content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--iodine);
+  transform:scaleY(0);transform-origin:center;transition:transform var(--t-fast) var(--ease);
+}
+.unit-row:hover::before,.row:hover::before{transform:scaleY(1)}
+.row{transition:background var(--t-fast)}
+
+
+/*@endregion s01-L1154*/
+/*@region atlas-tail*/
+
+/*@endregion atlas-tail*/

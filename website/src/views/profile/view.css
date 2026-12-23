@@ -1,0 +1,175 @@
+/*@region s01-L701*/
+/* ---------- profile sheet ---------- */
+
+/*@endregion s01-L701*/
+/*@region s01-L888*/
+/* ---------- the wet/dry card on a profile ---------- */
+.labtag.wdcard{display:block;padding:14px 16px 12px;border-left:3px solid var(--lab)}
+.labtag.wdcard b,.labtag.wdcard span{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:normal;text-transform:none;color:inherit}
+.labtag.wdcard .wd-eye{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:9px}
+.labtag.wdcard .wd-eye span{margin-left:8px;letter-spacing:.02em;text-transform:none;color:var(--ink3)}
+.labtag.wdcard .wd-top{display:flex;align-items:center;gap:12px}
+.labtag.wdcard .wd-v{flex:1;min-width:0}
+.labtag.wdcard .wd-name{font-family:var(--serif);font-size:20px;line-height:1.2;color:var(--ink)}
+.labtag.wdcard .wd-plain{font-size:13.5px;line-height:1.45;color:var(--ink2);margin-top:3px}
+.labtag.wdcard .wd-conf{flex:none;text-align:right;line-height:1.15}
+.labtag.wdcard .wd-conf b{display:block;font-size:24px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.labtag.wdcard .wd-conf span{display:block;font-size:11px;letter-spacing:.03em;color:var(--ink3)}
+.labtag.wdcard .wd-conf.cf-low b{color:var(--ink2)}
+.labtag.wdcard .wd-conf.cf-fix b{color:var(--iodine)}
+.labtag.wdcard .wd-fixnote b{font-weight:600;color:var(--ink)}
+.labtag.wdcard .wd-sidenote{font-size:12px;line-height:1.45;color:var(--ink2);margin:6px 0 0}
+.labtag.wdcard .wd-fixnote span{color:var(--ink3)}
+.cf.cf-fix{color:var(--iodine);font-size:11px}
+.labtag.wdcard .wd-meter{display:block;width:100%;height:5px;margin:11px 0 7px}
+.labtag.wdcard .wd-check{font-size:12.5px;line-height:1.45;color:var(--ink2);margin:0}
+.labtag.wdcard .wd-sec{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:15px 0 7px}
+.labtag.wdcard .wd-sec span{letter-spacing:.02em;text-transform:none;color:var(--ink2)}
+.labtag.wdcard .wd-track{position:relative;height:8px;border-radius:4px;background:var(--rule)}
+.labtag.wdcard .wd-track i{position:absolute;top:0;bottom:0;opacity:.6}
+.labtag.wdcard .wd-track i:first-child{border-radius:4px 0 0 4px}
+.labtag.wdcard .wd-track i:nth-child(3){border-radius:0 4px 4px 0}
+.labtag.wdcard .wd-track b{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;
+  background:var(--ink);box-shadow:0 0 0 2px var(--sunk)}
+.labtag.wdcard .wd-ends{position:relative;height:15px;margin-top:5px;font-size:11px;color:var(--ink3)}
+.labtag.wdcard .wd-ends span{position:absolute;top:0;color:var(--ink3)}
+.labtag.wdcard ul.wd-why{margin:0;padding:0 0 0 17px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.labtag.wdcard ul.wd-why li{margin:3px 0}
+.labtag.wdcard ul.wd-why b{font-weight:600;color:var(--ink)}
+.labtag.wdcard ul.wd-why i{font-style:normal;color:var(--ink)}
+.labtag.wdcard ul.wd-why q{font-style:italic}
+.labtag.wdcard .wd-foot{font-size:11.5px;line-height:1.5;color:var(--ink3);margin:13px 0 0;padding-top:9px;border-top:1px solid var(--rule)}
+.labtag.wdcard .why.wd-how{all:unset;cursor:pointer;color:var(--iodine);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.labtag.wdcard .why.wd-how:hover{background:none;color:var(--ink)}
+.labtag.wdcard .why.wd-how:focus-visible{outline:2px solid var(--iodine);outline-offset:2px}
+.pub{padding:10px 0;border-bottom:1px solid var(--rule-soft);font-size:14px;line-height:1.45}
+.pub em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink4);display:block;margin-top:3px}
+.pub .tagk{color:var(--iodine)}
+.sheet .acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px}
+
+
+/*@endregion s01-L888*/
+/*@region s01-L1443*/
+/* the row is marked the way every other row on this page is marked: an edge in
+   the state's own color, not a wash across the name */
+.row.status-row{box-shadow:inset 2px 0 0 var(--emeritus)}
+.row.status-row .nm{gap:6px}
+.row.status-row .nm .status-badge{margin-left:0;margin-top:3px}
+#sheet.status-profile{box-shadow:inset 2px 0 0 var(--emeritus),var(--lift-2)}
+.ug-badge{
+  display:inline-flex;align-items:center;width:max-content;max-width:100%;
+  margin-left:7px;padding:1px 6px;border-radius:2px;background:none;color:var(--ug);
+  border:1px solid color-mix(in srgb,var(--ug) 45%,transparent);
+  font:500 9.5px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.1em;
+}
+.row .nm .ug-badge{margin-left:6px;margin-top:3px}
+.row.ug-row{box-shadow:inset 2px 0 0 var(--ug)}
+.ug-sec{margin-top:10px;padding:10px 12px;border:1px solid var(--rule);background:var(--sunk2);border-radius:2px}
+.ug-sec b{font-weight:500}
+.ug-sec p{margin:5px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.5}
+.ug-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ug-grid label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4)}
+.ug-grid select,.ug-grid input{width:100%;margin-top:4px}
+.ug-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ug-actions .act{margin-top:0}
+.faculty-status-sec{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--emeritus) 35%,var(--rule));background:var(--sunk2);border-radius:2px}
+.faculty-status-sec b{display:block;font:500 12px/1.4 var(--mono);color:var(--emeritus);text-transform:uppercase;letter-spacing:.08em}
+.faculty-status-sec p{margin:5px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.5}
+.status-legend{padding:0 18px 16px;display:flex;flex-direction:column;gap:8px}
+.status-legend div{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.status-legend small{margin-left:auto;font:10.5px var(--mono);color:var(--ink5)}
+.status-dot{width:10px;height:10px;border:1px solid var(--emeritus);border-radius:1px;background:color-mix(in srgb,var(--emeritus) 18%,transparent)}
+#fUg.seg.wrap{gap:8px;border:0;box-shadow:none;background:transparent;overflow:visible}
+#fUg.seg.wrap button{flex:0 1 auto;min-width:116px;border:1px solid var(--rule)}
+#fUg.seg.wrap button:last-child{border-right:1px solid var(--rule)}
+.row:focus-visible{outline:2px solid var(--iodine);outline-offset:-2px;background:var(--hover)}
+@media(min-width:681px){.searchrow{display:grid;grid-template-columns:minmax(260px,2fr) repeat(3,minmax(150px,1fr));align-items:end}.searchrow .f,.searchrow .f.narrow{min-width:0;max-width:none;flex:none}}
+@media(min-width:681px) and (max-width:1100px){.searchrow{grid-template-columns:minmax(240px,2fr) repeat(2,minmax(150px,1fr))}}
+@media(max-width:680px){.ug-grid{grid-template-columns:1fr}.searchrow{display:grid;grid-template-columns:1fr}}
+
+/*@endregion s01-L1443*/
+/*@region s01-L2566*/
+/* ---------- saved investigators ---------- */
+:root,:root[data-theme="dark"]{--star:#e2b53c}
+:root[data-theme="light"]{--star:#9a6f0a}
+.star-btn{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-grid;place-items:center;width:26px;height:26px;
+  margin:-4px 6px -4px -5px;vertical-align:middle;color:var(--ink5);border-radius:50%;transition:color var(--t-fast),background var(--t-fast),transform var(--t-fast)}
+.star-btn svg{width:15px;height:15px;fill:transparent;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;transition:fill var(--t-fast),stroke var(--t-fast)}
+.star-btn:hover{color:var(--ink);background:rgba(var(--rgb-ink),.07)}
+.star-btn:focus-visible{outline:2px solid var(--iodine);outline-offset:1px}
+.star-btn.on{color:var(--star)}
+.star-btn.on svg{fill:var(--star);stroke:var(--star)}
+.star-btn.pop svg{animation:starPop var(--t-slow) cubic-bezier(.34,1.56,.64,1)}
+.star-btn.pop::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px var(--star);animation:starRing var(--t-slow) ease-out forwards;pointer-events:none}
+@keyframes starPop{0%{transform:scale(.6) rotate(-30deg)}60%{transform:scale(1.28) rotate(8deg)}100%{transform:none}}
+@keyframes starRing{from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}
+.star-btn.big{width:auto;height:auto;margin:8px 0 4px;padding:8px 16px 8px 12px;border-radius:999px;gap:8px;grid-auto-flow:column;
+  border:1px solid var(--rule-2);color:var(--ink2);font:500 13.5px/1 var(--sans);letter-spacing:0;text-transform:none}
+.star-btn.big:hover{background:var(--hover);border-color:var(--ink4)}
+.star-btn.big.on{border-color:var(--star);color:var(--ink);background:color-mix(in srgb,var(--star) 12%,transparent)}
+.star-btn.big::after{display:none}
+.row.starred{box-shadow:inset 3px 0 0 var(--star)}
+.rail button.rail-saved{gap:10px}
+.rail button.rail-saved .st{width:15px;height:15px;flex:none;fill:transparent;stroke:var(--ink4);stroke-width:1.6;stroke-linejoin:round}
+.rail button.rail-saved.has .st{fill:var(--star);stroke:var(--star)}
+.rail button.rail-saved.on{color:var(--ink);background:rgba(var(--rgb-ink),.06)}
+.rail button.rail-saved .num:empty{display:none}
+#gSaved{width:auto;min-width:170px;padding:7px 30px 7px 12px;font-size:13px;border-radius:999px}
+#gSaved[hidden]{display:none}
+.star-toast{position:fixed;left:50%;bottom:22px;z-index:120;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;background:var(--surface);color:var(--ink2);
+  border:1px solid var(--rule-2);box-shadow:0 18px 40px -12px rgba(var(--rgb-scrim),.5);font:400 14px/1.3 var(--sans);
+  transition:opacity var(--t-mid) ease,transform var(--t-mid) cubic-bezier(.2,.7,.2,1)}
+.star-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.star-toast b{font:600 14px/1 var(--sans);color:var(--star)}
+.star-toast button{all:unset;cursor:pointer;font:500 13px/1 var(--sans);color:var(--ink);padding:8px 14px;border-radius:999px;
+  border:1px solid var(--rule-2);transition:background var(--t-fast),border-color var(--t-fast)}
+.star-toast button:hover{background:var(--hover);border-color:var(--iodine)}
+
+
+/*@endregion s01-L2566*/
+/*@region s04-v94-conf-L2679*/
+
+.wd-conf small.wd-basis{display:block;margin-top:3px;font:11px/1.25 var(--mono);color:var(--ink4);letter-spacing:0;text-transform:none;white-space:nowrap}
+
+/*@endregion s04-v94-conf-L2679*/
+/*@region s12-v98-L3377*/
+/* v103 Q2/Q3B: dead-link text and profile-sheet healthcare link styling. */
+.phys-link{font-weight:750;color:var(--accent);text-decoration:none}
+.phys-link:hover{text-decoration:underline}
+.phys-link-unavailable{color:var(--ink4);font-style:italic}
+.phys-unconfirmed{display:inline-flex;align-items:center;min-height:20px;padding:2px 7px;border-radius:999px;border:1px solid rgba(var(--rgb-amber),.42);background:var(--panel2);color:var(--star);font-weight:650}
+
+
+/*@endregion s12-v98-L3377*/
+/*@region s13-v103-find-redesign-L4599*/
+/* v103 R12: confirmed clinicians get a clinical-first profile card. */
+.clinical-card .wd-eye span{color:var(--ink4)}
+.clinical-card .clinical-note{color:var(--ink2);font-size:14px;line-height:1.5;margin:2px 0 0}
+.clinical-card .kvs{margin:16px 0 0}
+.clinical-card .kvs dd{overflow-wrap:anywhere}
+.research-profile{border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface2);margin:18px 0;padding:0}
+.research-profile summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);padding:14px 16px}
+.research-profile[open] summary{border-bottom:1px solid var(--rule)}
+.research-profile .wdcard{border:0;border-radius:0;background:transparent;margin:0}
+
+
+/*@endregion s13-v103-find-redesign-L4599*/
+/*@region s14-v113css-L4880*/
+/* no clinical or graduate view: the switches go, the clinician box on a profile stays */
+#fPhysWrap,#dPhysWrap,#fPhysFilters,#dPhysControls,#dSpecWrap,#fxPhysButton,#fxInclButton,#railGd,.grad-band{display:none!important}
+
+
+/*@endregion s14-v113css-L4880*/
+/*@region s17-v116css-L4996*/
+/* publications */
+.v116-pubhead{font-size:12.5px;color:var(--ink3);margin:-2px 0 8px}
+.v116-pubmore{margin:10px 0 4px;font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--line,rgba(3,27,54,.18));background:transparent;color:var(--iodine,#2b50c8);cursor:pointer}
+.v116-pubmore:hover{border-color:var(--iodine,#2b50c8)}
+.v116-pubyear{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink2,var(--ink));margin-right:6px}
+
+/*@endregion s17-v116css-L4996*/
+/*@region profile-tail*/
+
+/*@endregion profile-tail*/

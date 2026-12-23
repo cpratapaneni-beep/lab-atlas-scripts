@@ -1,0 +1,74 @@
+/*@region s01-L702*/
+/* ---------- disclaimers ----------
+   Two claims on this page look more solid than they are: a predicted lab
+   setting, and a funding figure that only covers one agency. Both get said
+   plainly on arrival and stay reachable from the figures themselves. */
+.modal{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.985);
+  width:min(560px,calc(100vw - 40px));max-height:min(78vh,700px);overflow:auto;
+  background:var(--panel);border:1px solid var(--rule-2);
+  box-shadow:var(--lift-2),0 24px 60px rgba(var(--rgb-scrim),.42);
+  z-index:60;opacity:0;pointer-events:none;
+  transition:opacity var(--t-mid),transform var(--t-mid) cubic-bezier(.2,.72,.2,1);
+}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.modal-in{padding:26px 28px 22px}
+.modal .eyebrow{margin-bottom:8px}
+.modal h2{font-size:clamp(21px,2.6vw,26px);line-height:1.15;margin:0 0 6px;
+  font-weight:600;letter-spacing:-.018em}
+.modal .lede{font-size:14.5px;color:var(--ink3);margin:0 0 20px;max-width:56ch}
+.dcard{border-top:1px solid var(--rule-soft);padding:16px 0 4px;display:flex;gap:14px;align-items:flex-start}
+.dcard .ic{
+  flex:none;width:30px;height:30px;display:grid;place-items:center;margin-top:2px;
+  border:1px solid var(--rule);background:var(--sunk2);border-radius:2px;
+}
+.dcard h3{font-size:15px;margin:0 0 5px;letter-spacing:.01em}
+.dcard p{margin:0 0 7px;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.dcard p:last-child{margin-bottom:0}
+.dcard em{font-style:normal;color:var(--ink);border-bottom:1px solid rgba(var(--rgb-amber),.4)}
+.modal-foot{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  border-top:1px solid var(--rule);padding:15px 28px 18px;background:var(--sunk2);
+}
+.modal-foot .act{margin-top:0}
+.modal-foot span{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink4)}
+/* the small mark that reopens a disclaimer from the figure it qualifies */
+.why{
+  all:unset;cursor:pointer;display:inline-grid;place-items:center;
+  width:14px;height:14px;border:1px solid var(--rule-2);border-radius:50%;
+  font-family:var(--mono);font-size:9px;line-height:1;color:var(--ink4);
+  vertical-align:middle;margin-left:6px;
+  transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast);
+}
+.why:hover{color:var(--on-iodine);background:var(--iodine);border-color:var(--iodine)}
+.stat .why{margin-left:5px}
+@media(max-width:620px){.modal-in{padding:20px 18px 16px}.modal-foot{padding:14px 18px}}
+
+.formula{
+  margin-top:12px;border:1px solid var(--rule);background:var(--field);padding:12px 14px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--ink2);
+}
+.formula .fh{
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink4);
+  margin-bottom:9px;
+}
+.formula .fl{margin:0 0 7px;font-size:11.5px;line-height:1.7;color:var(--ink)}
+.formula .fi{margin:2px 0 8px;padding:0 0 0 14px;list-style:none}
+.formula .fi li{margin-bottom:3px;text-indent:-14px;padding-left:14px;color:var(--ink2)}
+.formula .fi b{color:var(--iodine);font-weight:400}
+.formula sub{font-size:9px;letter-spacing:0}
+.formula .fn{
+  margin:9px 0 0;padding-top:9px;border-top:1px solid var(--rule-soft);
+  font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--ink3);
+}
+.formula .wd-t{width:100%;border-collapse:collapse;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.formula .wd-t td{padding:4px 6px;border-bottom:1px solid var(--rule-soft);text-align:right;white-space:nowrap}
+.formula .wd-t td:first-child{text-align:left;white-space:normal;padding-left:0}
+.formula .wd-t thead td{color:var(--ink4);font-size:10px;letter-spacing:.06em}
+.formula .wd-t b{color:var(--ink);font-weight:500}
+
+
+/*@endregion s01-L702*/
+/*@region dialogs-tail*/
+
+/*@endregion dialogs-tail*/

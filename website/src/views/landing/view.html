@@ -1,0 +1,121 @@
+<!--@region m5059-->
+<div id="landing">
+  <header class="lp-nav" id="lpNav">
+    <a class="lp-brand" href="#top" aria-label="Emory Lab Atlas home">
+      <!-- the shield is cloned from the atlas masthead at boot, so the artwork is carried once -->
+      <span id="landMark"></span>
+      <span>Emory Lab Atlas</span>
+    </a>
+    <div class="seg theme-seg" id="landThemeSeg" role="group" aria-label="Color theme">
+      <button data-t="dark" aria-pressed="true">Dark</button>
+      <button data-t="light" aria-pressed="false">Light</button>
+    </div>
+    <button class="lp-pill nav-cta" data-open="atlas">Browse the atlas <svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button>
+  </header>
+
+  <main id="top">
+    <div class="lp-feature">
+      <canvas class="v95-field" id="v95Field" aria-hidden="true"></canvas>
+    <section class="l8-hero" aria-labelledby="v94H1">
+      <p class="l8-kicker">For Emory students looking for a research lab</p>
+      <h1 class="l8-h1" id="v94H1">Find an Emory lab that fits you.</h1>
+      <p class="l8-sub">Describe the work you want to do. Each result says whether the lab works at the bench, at a computer, or both.</p>
+      <form class="l8-ask" id="lpAskForm" role="search" aria-label="Find labs">
+        <label class="lp-sr" for="lpAskInput">Describe the research you want to do</label>
+        <input id="lpAskInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="For example: hands-on bench work in vaccine immunology">
+        <button type="submit" class="l8-btn">Find labs</button>
+      </form>
+      <div class="l8-topics" id="lpAskTopics" aria-label="Or start from one of these">
+        <span>Or try</span>
+        <button type="button" class="l8-chip" data-q="single-cell sequencing of tumors">single-cell sequencing of tumors</button>
+        <button type="button" class="l8-chip" data-q="vaccine immunology">vaccine immunology</button>
+        <button type="button" class="l8-chip" data-q="machine learning on health records">machine learning on health records</button>
+      </div>
+      <p class="l8-lede" id="landLede"></p>
+    </section>
+
+    </div>
+
+    <section class="l8-morph" id="l8Morph" aria-label="What the atlas is made of">
+      <div class="l8-morph-stage">
+        <canvas id="l8MorphCv" aria-hidden="true"></canvas>
+        <div class="l8-caps">
+          <div class="l8-cap"><h2 class="l8-h2">Bench, hybrid, computer</h2><p>The three dots are the atlas&rsquo;s axis: red for bench work, purple for both, blue for computer work. Every placed lab sits somewhere along it.</p></div>
+          <div class="l8-cap"><h2 class="l8-h2">Every Emory school and institute</h2><p id="l8Cap1"></p></div>
+          <div class="l8-cap"><h2 class="l8-h2">Read from what each lab publishes</h2><p id="l8Cap2"></p></div>
+          <div class="l8-cap"><h2 class="l8-h2">Follow how the labs connect</h2><p id="l8Cap3"></p><button type="button" class="l8-btn" data-open="graph">Open the graph</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="l8-proof" aria-label="Undergraduate mentoring">
+      <div class="l8-wrap">
+        <p class="l8-proof-n"><b id="v94ProofM">608</b> faculty have mentored <b id="v94ProofS">949</b> undergraduates through Emory&rsquo;s research symposia and honors theses since 2007. <span id="v94ProofIn">294</span> of them are in the atlas and are marked <span class="sure-badge recent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Mentored undergrads</span> wherever they appear.</p>
+        <button type="button" class="l8-link" data-open="mentors">See the mentors <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+
+    <section class="v95-strip" aria-labelledby="v95StripH">
+      <div class="v95-strip-head"><h2 class="l8-h2" id="v95StripH">The nine schools and institutes</h2><p class="l8-dim">They scroll on their own. Drag to move through them, or click one to list its investigators.</p></div>
+      <div class="v95-strip-track" id="v95Strip" tabindex="0" aria-label="The schools and institutes, scrollable"></div>
+    </section>
+
+
+    <section class="v95-sphere" aria-labelledby="v95SphereH">
+      <div class="v95-sphere-copy">
+        <h2 class="l8-h2" id="v95SphereH">The co-author and shared-grant network</h2>
+        <p class="l8-dim" id="v95SphereP">Each point is an investigator; the nine bright points are the schools. Lines join people who share papers or grants. Drag to turn it, and click a point to open that person or department.</p>
+        <button type="button" class="l8-btn" data-open="graph">Open the flat graph</button>
+      </div>
+      <div class="v95-sphere-stage"><canvas id="v95Sphere" role="img" aria-label="Emory's investigators as a sphere, joined by shared papers and grants"></canvas>
+        <div class="v95-sphere-tip" id="v95SphereTip" aria-hidden="true"></div></div>
+    </section>
+
+    <section class="l8-end" id="about">
+      <div class="l8-wrap">
+        <h2 class="l8-h2">Start with one sentence about the work you want to do.</h2>
+        <div class="l8-end-btns">
+          <button type="button" class="l8-btn" data-open="find">Find a lab <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+          <button type="button" class="l8-btn l8-btn--ghost" data-open="atlas">Browse the atlas</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="lp-wrap">
+      <div class="l8-foot-top">
+        <p class="l8-foot-name">Emory Lab Atlas</p>
+        <p class="l8-foot-note">An independent student project, not an official Emory University service. Lab settings are predicted from public papers and grants, not recorded; confirm with the lab before you write.</p>
+      </div>
+      <div class="v94-campus" id="for-universities">
+        <div>
+          <p class="lp-label">For universities</p>
+          <h2 class="v94-campus-h">Want this for your campus?</h2>
+          <p>Lab Atlas is built from public records: directory profiles, papers and grants. It can be rebuilt for another university&rsquo;s faculty. Tell us about yours and we&rsquo;ll send a preview.</p>
+        </div>
+        <form class="v94-campus-form" id="v94CampusForm">
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+          <label>University<input name="org" autocomplete="organization" required></label>
+          <label>Your role<select name="role"><option>Undergraduate research office</option><option>Graduate school or program</option><option>Faculty</option><option>Student</option><option>Other</option></select></label>
+          <label class="wide">Anything we should know (optional)<textarea name="note" rows="3"></textarea></label>
+          <button type="submit" class="lp-btn lp-btn--fill-accent">Request a preview</button>
+          <p class="v94-campus-msg" id="v94CampusMsg" role="status"></p>
+        </form>
+      </div>
+      <nav class="v94-foot-links" aria-label="About this site">
+        <button type="button" data-doc="about">About</button>
+        <button type="button" data-doc="privacy">Privacy</button>
+        <button type="button" data-open="notes">Where the numbers come from</button>
+        <button type="button" data-doc="contact">Contact</button>
+        <a href="#for-universities">For universities</a>
+      </nav>
+      <div class="lp-foot-base"><span>Built from public directory profiles, papers and grants.</span></div>
+    </div>
+  </footer>
+</div>
+
+
+<!--@endregion m5059-->

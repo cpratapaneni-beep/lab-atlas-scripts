@@ -1,0 +1,29 @@
+<!--@region m5336-->
+    <section class="view" id="v-directory">
+      <div class="eyebrow">Browse</div>
+      <h2 id="dirHead">Directory</h2>
+      <p class="lede" id="dirLede">Search every investigator by name, department, center, topic, or anything written in their lab description.</p>
+      <button type="button" id="dFiltersToggle" aria-controls="dFilterGrid">Filters</button>
+      <div class="searchrow" id="dFilterGrid">
+        <div class="f" id="dQWrap"><label for="dQ">Search</label><input id="dQ" autocomplete="off" placeholder="a name, a department, or a topic"></div>
+        <div class="f narrow" id="dInstWrap"><label for="dInst">School or institute</label><select id="dInst"></select></div>
+        <div class="f narrow dunit" id="dUnitWrap"><label id="dUnitL" for="dUnit">Department / center</label><button type="button" id="dUnit" class="dunit-btn" aria-haspopup="true" aria-expanded="false" aria-controls="dUnitPop">Any department or center</button><div class="dunit-pop" id="dUnitPop" role="dialog" aria-label="Choose departments or centers" hidden><input id="dUnitQ" placeholder="Filter departments or centers" autocomplete="off" aria-label="Filter departments or centers"><div class="dunit-list" id="dUnitList" role="group" aria-labelledby="dUnitL"></div><div class="dunit-foot"><button type="button" id="dUnitClear">Clear all</button><button type="button" id="dUnitDone">Done</button></div></div></div>
+        <div class="f narrow" id="dLabWrap"><label for="dLab">Lab setting</label><select id="dLab"></select></div>
+        <div class="f narrow" id="dPhysWrap" hidden><label class="keepbox" for="dPhys"><input type="checkbox" id="dPhys"><span>Clinical view</span></label></div>
+        <div class="f narrow" hidden><label for="dUg">Personal experience</label><select id="dUg"></select></div>
+        <div class="f narrow" id="dGdWrap" hidden><label for="dGd">Grad students</label><select id="dGd"></select></div>
+        <div class="f keepboxes" id="dPhysControls" hidden><label class="keepbox"><input type="checkbox" id="dInclU"><span>Include unconfirmed clinicians</span></label></div>
+        <div class="f narrow" id="dSpecWrap" hidden><label for="dSpec">Specialty</label><select id="dSpec"><option value="">Any</option></select></div>
+        <div class="f narrow" id="dSortWrap"><label for="dSort">Sort</label><select id="dSort">
+          <option value="name">Name</option><option value="money">Active NIH funding</option><option value="pubs">Publications listed</option><option value="dept">Department</option>
+        </select></div>
+      </div>
+      <div class="ddeg" role="group" aria-labelledby="dDegL"><span class="ddeg-l" id="dDegL">Degree</span><div class="seg" id="dDeg"><button type="button" data-all="1" aria-pressed="true">All</button><button type="button" data-b="1" aria-pressed="false">MD</button><button type="button" data-b="2" aria-pressed="false">PhD</button><button type="button" data-b="4" aria-pressed="false">Master’s</button></div><span class="ddeg-h" id="dDegH">any degree</span></div>
+      <div class="dunit-chips" id="dUnitChips" aria-label="Selected departments or centers" hidden></div>
+      <div id="dChips" aria-label="Active filters" hidden></div>
+      <div id="dOut"></div>
+    </section>
+
+    <!-- GRAPH -->
+
+<!--@endregion m5336-->

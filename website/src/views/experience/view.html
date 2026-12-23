@@ -1,0 +1,193 @@
+<!--@region m5418-->
+    <section class="view" id="v-experience">
+      <div class="eyebrow">Recruiting record</div>
+      <h2>My undergraduate experience</h2>
+      <p class="lede">Record research experience and outreach status for the shared Lab Atlas recruiting record. Offline entries stay in this browser; signed-in entries sync to the local Atlas server.</p>
+      <div class="experience-auth" id="expAuth"></div>
+      <div class="experience-consent" id="expConsent" hidden>
+        <b>Before you add an experience</b>
+        <p class="v94-consent-short">What you enter is used only to help other students, never to rate professors, and you can delete it at any time.</p>
+        <details class="v94-consent-more"><summary>What we collect</summary>
+        <p>We collect the professor, your dates, the type of work, and optional details about your role, supervision, lab style, PI contact, opportunities, and how you found the position. Professors are never rated. Shared numbers appear only after at least 3 different students report the same professor, and you can delete your data at any time.</p>
+        </details>
+        <button class="act" id="expConsentAccept">I understand</button>
+      </div>
+      <form class="xf" id="expForm" novalidate aria-labelledby="expFormHead">
+        <div class="xf-top">
+          <div><span class="step-mark" id="expMode">Offline mode</span><h3 id="expFormHead">Add an experience</h3></div>
+          <ol class="xf-steps" id="xfSteps" aria-label="Form steps">
+            <li><button type="button" data-go="0"><span class="n">1</span><span class="lbl">Professor</span></button></li>
+            <li><button type="button" data-go="1"><span class="n">2</span><span class="lbl">Dates</span></button></li>
+            <li><button type="button" data-go="2"><span class="n">3</span><span class="lbl">The work</span></button></li>
+            <li><button type="button" data-go="3"><span class="n">4</span><span class="lbl">Day to day</span></button></li>
+          </ol>
+        </div>
+        <div class="xf-progress" aria-hidden="true"><span id="xfBar"></span></div>
+
+        <div class="xf-body">
+        <aside class="xf-card-shell" aria-hidden="true">
+          <div class="xf-card is-empty" id="xfCard">
+            <div class="xf-card-banner" id="xfCardBanner"></div>
+            <div class="xf-card-head">
+              <span class="xf-avatar" id="xfCardAvatar">LA</span>
+              <div><b id="xfCardName">Your lab card</b><small id="xfCardDept">Your card builds as you answer</small></div>
+            </div>
+            <div class="xf-ghost-lines"><span></span><span></span><span></span></div>
+            <div class="xf-card-live">
+              <div class="xf-time">
+                <div class="xf-time-track"><span id="xfTimeBar"></span><i id="xfTimePulse"></i></div>
+                <p id="xfTimeLabel"></p>
+              </div>
+              <div class="xf-axis"><span>Wet</span><div><i id="xfAxisDot"></i></div><span>Dry</span></div>
+              <div class="xf-card-tags" id="xfCardTags"></div>
+            </div>
+          </div>
+        </aside>
+        <div class="xf-stage" id="xfStage">
+        <section class="xf-step" data-step="0" aria-labelledby="xfQ0">
+          <p class="xf-kicker">Step 1 of 4</p>
+          <h4 class="xf-q" id="xfQ0" tabindex="-1"><label for="expProfessor">Who did you work with?</label></h4>
+          <p class="xf-q-sub" id="xfH0">Search the Emory directory by name, then pick the professor whose lab you joined.</p>
+          <div class="xf-field" id="xfF0">
+            <div class="xf-combo">
+              <svg class="xf-search-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="expProfessor" name="professor" class="xf-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="xfProfList" aria-describedby="xfH0 xfE0" autocomplete="off" spellcheck="false" placeholder="Type a name">
+              <ul id="xfProfList" class="xf-list" role="listbox" aria-label="Matching professors" hidden></ul>
+              <div id="expProfessorOptions" hidden></div>
+            </div>
+            <p class="xf-picked" id="xfPicked" hidden></p>
+            <p class="xf-err" id="xfE0" hidden></p>
+          </div>
+        </section>
+
+        <section class="xf-step" data-step="1" aria-labelledby="xfQ1" hidden>
+          <p class="xf-kicker">Step 2 of 4</p>
+          <h4 class="xf-q" id="xfQ1" tabindex="-1">When were you in the lab?</h4>
+          <p class="xf-q-sub">Month and year are enough.</p>
+          <fieldset class="xf-field" id="xfFStart" aria-describedby="xfEStart">
+            <legend class="xf-label">Started</legend>
+            <div class="xf-row"><select id="xfStartM" class="xf-input xf-sel-m" aria-label="Start month"></select><select id="xfStartY" class="xf-input xf-sel-y" aria-label="Start year"></select><span class="xf-duration" id="xfDuration" aria-hidden="true"></span></div>
+            <p class="xf-err" id="xfEStart" hidden></p>
+          </fieldset>
+          <label class="xf-switch"><input type="checkbox" id="xfOngoing"><span class="track" aria-hidden="true"></span>I still work in this lab</label>
+          <fieldset class="xf-field" id="xfFEnd" aria-describedby="xfEEnd">
+            <legend class="xf-label">Finished</legend>
+            <div class="xf-row"><select id="xfEndM" class="xf-input xf-sel-m" aria-label="End month"></select><select id="xfEndY" class="xf-input xf-sel-y" aria-label="End year"></select></div>
+            <p class="xf-err" id="xfEEnd" hidden></p>
+          </fieldset>
+          <input type="hidden" id="expStart" name="start_date"><input type="hidden" id="expEnd" name="end_date">
+        </section>
+
+        <section class="xf-step" data-step="2" aria-labelledby="xfQ2" hidden>
+          <p class="xf-kicker">Step 3 of 4</p>
+          <h4 class="xf-q" id="xfQ2" tabindex="-1">What was the work like?</h4>
+          <p class="xf-q-sub">Other students filter on this when they look for labs.</p>
+          <fieldset class="xf-field" id="xfFType" aria-describedby="xfEType">
+            <legend class="xf-label">Type of work</legend>
+            <div class="xf-tiles">
+              <label class="xf-tile xf-wet"><input type="radio" name="xf_type" value="wet"><span><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-3 3-2-2-8 8H5v-3l8-8-2-2 3-3z"/><path d="M7 19c0 1.2.9 2 2 2s2-.8 2-2c0-1.4-2-3.5-2-3.5S7 17.6 7 19z"/></svg>Wet lab</b><small>Bench work, samples, cells or animals</small></span></label>
+              <label class="xf-tile xf-dry"><input type="radio" name="xf_type" value="dry"><span><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13 5l-2 14"/><path class="cursor" d="M18 19h3"/></svg>Dry lab</b><small>Code, data analysis or modeling</small></span></label>
+              <label class="xf-tile xf-both"><input type="radio" name="xf_type" value="both"><span><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l5 5"/><path d="M4 8l4-4 3 3-4 4-3-3z"/><path d="M14 9l6 6"/><path d="M13 20c0-2.2 3-5 3-5s3 2.8 3 5"/></svg>Both</b><small>A real mix of bench and computer work</small></span></label>
+            </div>
+            <p class="xf-err" id="xfEType" hidden></p>
+          </fieldset>
+          <fieldset class="xf-field">
+            <legend class="xf-label">How were you involved? <span class="opt">(optional, pick all that apply)</span></legend>
+            <div class="xf-chips">
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="volunteer"><span>Volunteer</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="for_credit"><span>For credit</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="paid"><span>Paid</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="work_study"><span>Work-study</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="honors_thesis"><span>Honors thesis</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="summer_program"><span>Summer program (incl. SURE)</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_role" value="other"><span>Other</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="xf-field">
+            <legend class="xf-label">Who supervised your day-to-day work? <span class="opt">(optional)</span></legend>
+            <div class="xf-chips">
+              <label class="xf-chip"><input type="radio" name="xf_mentor" value="pi"><span>PI</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_mentor" value="postdoc"><span>Postdoc</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_mentor" value="grad_student"><span>Grad student</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_mentor" value="staff"><span>Staff</span></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="xf-step" data-step="3" aria-labelledby="xfQ3" hidden>
+          <p class="xf-kicker">Step 4 of 4</p>
+          <h4 class="xf-q" id="xfQ3" tabindex="-1">What was it like day to day?</h4>
+          <p class="xf-q-sub">All optional. Tap what fits and skip the rest. This helps the next student know what to expect.</p>
+          <fieldset class="xf-field">
+            <legend class="xf-label">What best describes your experience?</legend>
+            <div class="xf-chips">
+              <label class="xf-chip"><input type="radio" name="xf_style" value="independent"><span>Independent</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_style" value="mentored"><span>Closely mentored</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_style" value="collaborative"><span>Collaborative</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_style" value="structured"><span>Structured</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_style" value="flexible"><span>Flexible</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="xf-field">
+            <legend class="xf-label">How often did you interact with the PI?</legend>
+            <div class="xf-chips">
+              <label class="xf-chip"><input type="radio" name="xf_pi" value="daily"><span>Daily</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_pi" value="weekly"><span>Weekly</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_pi" value="monthly"><span>Monthly</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_pi" value="rarely"><span>Rarely</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="xf-field">
+            <legend class="xf-label">What opportunities were available?</legend>
+            <p class="xf-hint">Select all that apply.</p>
+            <div class="xf-chips">
+              <label class="xf-chip"><input type="checkbox" name="xf_opp" value="presentations"><span>Presentations</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_opp" value="posters"><span>Posters</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_opp" value="publications"><span>Publications</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_opp" value="clinical"><span>Clinical exposure</span></label>
+              <label class="xf-chip"><input type="checkbox" name="xf_opp" value="independent_project"><span>Independent project</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="xf-field">
+            <legend class="xf-label">How did you find the position?</legend>
+            <div class="xf-chips">
+              <label class="xf-chip"><input type="radio" name="xf_found" value="cold_email"><span>Cold email</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_found" value="class_contact"><span>Class or professor</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_found" value="program"><span>A program</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_found" value="referral"><span>Friend or referral</span></label>
+              <label class="xf-chip"><input type="radio" name="xf_found" value="other"><span>Other</span></label>
+            </div>
+          </fieldset>
+          <div class="xf-review" aria-labelledby="xfReviewHead">
+            <h5 id="xfReviewHead">Check your answers</h5>
+            <dl id="xfReview"></dl>
+          </div>
+        </section>
+        </div>
+        </div>
+
+        <input type="hidden" id="expType" name="work_type"><input type="hidden" id="expRole" name="role"><input type="hidden" id="expMentor" name="mentor"><input type="hidden" id="expFound" name="found_via"><input type="hidden" id="expHours" name="hours_per_week"><input type="hidden" id="expRecommend" name="recommend">
+        <input id="expEditId" type="hidden">
+        <div class="xf-nav">
+          <button type="button" class="xf-back" id="xfBack" hidden>&larr; Back</button>
+          <span class="xf-spacer"></span>
+          <span class="xf-kbd" id="xfKbd" aria-hidden="true">press Enter &crarr;</span>
+          <button type="button" class="act" id="xfNext">Continue</button>
+          <button type="button" class="act" id="expSave" hidden>Save experience</button>
+        </div>
+        <div class="xf-foot">
+          <span class="hint" id="expStatus" role="status" aria-live="polite"></span>
+          <span class="xf-spacer"></span>
+          <button type="button" class="xf-link" id="expCancel" hidden>Cancel edit</button>
+          <button type="button" class="xf-link" id="expExport">Download my data</button>
+        </div>
+      </form>
+      <div class="experience-saved-head"><div><span class="step-mark">Your record</span><h3>Saved experiences</h3></div><span class="experience-count" id="expCount"></span></div>
+      <div class="experience-list" id="expList"></div>
+      <div class="experience-saved-head"><div><span class="step-mark">Outreach tracker</span><h3>Starred professors</h3></div><span class="experience-count" id="markCount"></span></div>
+      <div class="experience-list" id="markList"></div>
+    </section>
+
+    <!-- NOTES -->
+
+<!--@endregion m5418-->

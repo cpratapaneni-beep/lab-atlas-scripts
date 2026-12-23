@@ -4,3 +4,4 @@ __pycache__/
 *.html
 *.jsonl
 scripts/merge_pairs.json
+!website/**/*.html

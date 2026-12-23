@@ -1,0 +1,382 @@
+/*@region s01-L133*/
+/* ---------- masthead ---------- */
+.masthead{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  padding:14px clamp(16px,3vw,34px) 13px;border-bottom:1px solid var(--rule);
+  background:linear-gradient(180deg,var(--mast-a),var(--mast-b));
+}
+/* the wordmark is the way home, so it has to look pressable without shouting */
+.wordmark{
+  all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:11px;
+  font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink);
+  padding:2px 4px;margin-left:-4px;border-radius:2px;
+  transition:color var(--t-fast),background var(--t-fast);
+}
+.wordmark:hover{background:var(--hover)}
+.wordmark:hover .mark{transform:translateY(-1px)}
+.wordmark .mark{
+  flex:none;height:27px;width:auto;display:block;
+  transition:transform var(--t-mid) cubic-bezier(.34,1.4,.5,1);
+}
+/* The navy shield all but vanishes against graphite. Instead of a plaque behind
+   it, dark mode traces a hairline along the shield's own edge - the artwork is
+   still delivered exactly as supplied, on no background at all. Delete this rule
+   for a completely bare mark. */
+:root[data-theme="dark"] .wordmark .mark{
+  filter:drop-shadow(0 0 .5px var(--emory-edge)) drop-shadow(0 0 .5px var(--emory-edge));
+}
+@media(max-width:620px){.wordmark{font-size:18px}.wordmark .mark{height:23px;width:23px;flex:none}}
+.mast-note{font-family:var(--mono);font-size:11.5px;color:var(--ink3);letter-spacing:.04em;margin-left:auto;text-align:right}
+.theme-seg{align-self:center}
+.theme-seg button{padding:5px 11px;font-size:10.5px}
+@media(max-width:620px){.mast-note{margin-left:0;text-align:left}}
+.mast-note em{color:var(--ink2);font-style:normal}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:198px 1fr;min-height:0}
+.rail{
+  border-right:1px solid var(--rule);padding:20px 0 16px;
+  display:flex;flex-direction:column;gap:2px;overflow:auto;background:var(--panel);
+}
+.rail button{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;
+  padding:9px 18px 9px 15px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);
+  border-left:3px solid transparent;transition:color var(--t-fast),border-color var(--t-fast);
+}
+.rail button:hover{color:var(--ink)}
+.rail button[aria-current="true"]{color:var(--ink);border-left-color:var(--iodine)}
+.rail .num{margin-left:auto;font-size:10.5px;color:var(--ink5);letter-spacing:0}
+.rail-head{
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--none);
+  text-transform:uppercase;padding:0 18px 8px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:14px;
+}
+/* an author display beats the user agent's rule for [hidden], so a rail head
+   that is only there some of the time needs saying twice: the Programs head
+   was printing over nothing whenever the graduate view was off */
+.rail-head[hidden]{display:none}
+.rail-head .why{margin:0;width:13px;height:13px;font-size:8.5px;flex:none;align-self:center}
+.rail-sep{height:1px;background:var(--rule);margin:18px 14px}
+.legend{padding:0 18px;display:flex;flex-direction:column;gap:8px}
+.legend div{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);min-width:0}
+.legend div .gl{flex:none}
+.legend small{
+  margin-left:auto;padding-left:8px;font-family:var(--mono);font-size:10.5px;
+  color:var(--ink5);font-variant-numeric:tabular-nums;
+}
+.rail-foot{
+  margin-top:auto;padding:16px 18px 0;font-size:11.5px;color:var(--ink5);line-height:1.5;
+  border-top:1px solid var(--rule-soft);margin-left:18px;margin-right:18px;padding-left:0;padding-right:0;
+}
+
+main{overflow:auto;min-height:0;padding:0 0 60px}
+.view{display:none;padding:26px clamp(16px,3vw,38px) 0;max-width:1500px}
+.view.on{display:block}
+.view#v-graph{max-width:none;padding-bottom:0;height:100%;display:none}
+.view#v-graph.on{display:flex;flex-direction:column}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+.view h2{font-size:clamp(27px,3.2vw,37px);margin:6px 0 8px;line-height:1.1;
+  font-weight:600;letter-spacing:-.021em}
+.lede{color:var(--ink2);max-width:62ch;font-size:15.5px}
+.lede b{color:var(--ink);font-weight:400}
+
+
+/*@endregion s01-L133*/
+/*@region s01-L1195*/
+/* inside the landing's panel the wordmark has nowhere to go, so it steps back
+   to a plain mark and the masthead loses its own top rule */
+:root.embedded .masthead{border-top:0;padding-top:11px;padding-bottom:10px}
+:root.embedded .wordmark{pointer-events:none}
+:root.embedded .wordmark span{display:none}
+
+
+/* ---------- the way in ----------
+   The atlas used to arrive as a modal fading in over the landing, which is a
+   cut: one product replaced by another. It now grows out of whatever was
+   pressed. The panel is always full size and is scaled down to that element's
+   rectangle, then released, so only transform and opacity ever animate and no
+   layout is touched while it moves. */
+html,body{height:auto}
+body{display:block;overflow:visible;background:var(--ground)}
+.atlas-panel{
+  position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr;
+  overflow:hidden;background:var(--ground);transform-origin:0 0;
+  box-shadow:0 40px 120px rgba(var(--rgb-scrim),.55);
+  transition:transform var(--t-slow) var(--ease),opacity var(--t-slow) var(--ease);
+  visibility:hidden;opacity:0;
+}
+.atlas-panel.live{visibility:visible}
+.atlas-panel.open{transform:none;opacity:1}
+/* the atlas's own shell fills the panel and scrolls inside it */
+.atlas-panel .shell{min-height:0;height:100%;overflow:hidden}
+.way-scrim{position:fixed;inset:0;z-index:89;background:rgba(var(--rgb-scrim),.62);
+  opacity:0;visibility:hidden;transition:opacity var(--t-mid) var(--ease),visibility var(--t-mid)}
+.way-scrim.on{opacity:1;visibility:visible}
+.way-out{
+  all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;margin-left:18px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);
+  transition:color var(--t-fast);
+}
+.way-out:hover{color:var(--iodine)}
+.way-out kbd{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--ink5);
+  border:1px solid var(--rule);padding:2px 5px;border-radius:2px}
+
+@media(prefers-reduced-motion:reduce){
+  .atlas-panel{transition:none}
+  #landing .reveal{opacity:1;transform:none}
+  #landing .hw{opacity:1;transform:none;animation:none}
+  *{transition-duration:0s!important;animation-duration:0s!important}
+  .open-el{opacity:1;transform:none;filter:none;animation:none}
+  .reveal{opacity:1;transform:none}
+  .unit-row .bar{transform:none}
+  .view.on.entering>*{animation:none}
+}
+
+/*@endregion s01-L1195*/
+/*@region s01-L1885*/
+/* ---------- the way in: one button, emphasised ----------
+   A pill in the accent with a light traveling round its rim (React Bits'
+   StarBorder), lifted on a glow of its own color. Pressing it starts the
+   circular wipe into the atlas. */
+.lp-enter{
+  all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;overflow:hidden;
+  display:inline-flex;padding:2px;border-radius:999px;
+  box-shadow:0 22px 60px -18px color-mix(in srgb,var(--lp-accent) 85%,transparent),
+             0 0 0 1px color-mix(in srgb,var(--lp-accent) 50%,transparent);
+  transition:transform var(--t-mid) var(--lp-ease),box-shadow var(--t-slow) var(--lp-ease);
+}
+.lp-enter-ring{position:absolute;inset:-120% -20%;z-index:-1;
+  background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,255,255,.95) 76%,transparent 86%);
+  animation:lpSpin 5s linear infinite}
+@keyframes lpSpin{to{transform:rotate(1turn)}}
+.lp-enter-in{display:inline-flex;align-items:center;gap:16px;padding:19px 20px 19px 34px;border-radius:999px;
+  background:var(--lp-accent);color:var(--lp-on-accent);font:600 clamp(17px,1rem + .3vw,20px)/1 var(--lp-display);letter-spacing:-.01em}
+.lp-enter-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  background:var(--lp-navy);color:var(--lp-cream);transition:transform var(--t-slow) var(--lp-ease)}
+.lp-enter-ic .i{font-size:16px;stroke-width:2}
+.lp-enter:hover,.lp-enter:focus-visible{transform:translateY(-2px);
+  box-shadow:0 30px 80px -16px color-mix(in srgb,var(--lp-accent) 95%,transparent),
+             0 0 0 1px color-mix(in srgb,var(--lp-accent) 70%,transparent)}
+.lp-enter:hover .lp-enter-ic,.lp-enter:focus-visible .lp-enter-ic{transform:translateX(3px)}
+.lp-enter:active{transform:scale(.97);transition-duration:var(--t-fast)}
+.lp-enter--navy{box-shadow:0 22px 60px -18px rgba(3,27,54,.55),0 0 0 1px rgba(3,27,54,.3)}
+.lp-enter--navy .lp-enter-in{background:var(--lp-navy);color:var(--lp-cream)}
+.lp-enter--navy .lp-enter-ic{background:var(--lp-accent);color:var(--lp-on-accent)}
+.lp-enter--navy:hover{box-shadow:0 30px 80px -16px rgba(3,27,54,.7),0 0 0 1px rgba(3,27,54,.45)}
+.lp-textlink{all:unset;cursor:pointer;font-size:15px;color:rgba(253,255,238,.8);
+  border-bottom:1px solid rgba(253,255,238,.3);padding-bottom:2px;transition:color var(--t-fast),border-color var(--t-fast)}
+.lp-textlink:hover{color:var(--lp-cream);border-bottom-color:var(--lp-accent)}
+
+.lp-screen{position:relative;z-index:3;width:min(100%,1320px);aspect-ratio:16/9;transform-origin:50% 100%}
+.lp-screen-in{
+  position:absolute;inset:0;border-radius:14px;overflow:hidden;background:var(--panel);color:var(--ink);
+  border:1px solid rgba(253,255,238,.12);box-shadow:0 40px 120px rgba(2,15,33,.55);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:clamp(16px,2.2vw,34px);
+}
+.lp-screen .fig-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font:400 12px/1.3 var(--lp-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink4)}
+.lp-screen .fig-head b{color:var(--ink2);font-weight:400}
+.lp-screen .ridge-open{all:unset;cursor:crosshair;display:block;position:relative;min-height:0}
+.lp-screen .ridge-open:focus-visible{outline:2px solid var(--iodine);outline-offset:3px}
+#landRidge{display:block;width:100%;height:100%}
+.lp-screen .ridge-hint{
+  position:absolute;top:6px;pointer-events:none;transform:translateX(-50%);padding:4px 8px;
+  background:var(--panel);border:1px solid var(--rule);font:400 11px/1.3 var(--lp-mono);color:var(--ink2);
+  white-space:nowrap;opacity:0;transition:opacity var(--t-fast) var(--ease);font-variant-numeric:tabular-nums;
+}
+.lp-screen .ridge-open:hover .ridge-hint,.lp-screen .ridge-open:focus-visible .ridge-hint{opacity:1}
+.lp-screen .fig-cap{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--rule-soft);
+  font:400 12px/1.3 var(--lp-mono);letter-spacing:.08em;text-transform:uppercase}
+.lp-screen .fig-cap .wet{color:var(--wet)} .lp-screen .fig-cap .dry{color:var(--dry)}
+.lp-screen .fig-cap .mid{color:var(--hyb)}
+.lp-screen-foot{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;
+  font:400 12px/1.3 var(--lp-mono);letter-spacing:.06em;color:var(--ink4)}
+.hero-footnote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.hero-footnote i{width:3px;height:3px;border-radius:50%;background:var(--rule-2);flex:none}
+.lp-screen .ridge-cta{text-transform:uppercase;letter-spacing:.1em;transition:color var(--t-fast)}
+.lp-screen:hover .ridge-cta{color:var(--iodine)}
+@media (max-width:979px),(prefers-reduced-motion:reduce){
+  .lp-screen{aspect-ratio:auto}
+  .lp-screen-in{position:relative}
+  .lp-screen .ridge-open{height:clamp(170px,34vw,300px)}
+}
+.hero-footnote [data-cu],.fig-cap [data-cu],.fig-head [data-cu],.lp-item-stat [data-cu]{font-weight:inherit;color:inherit}
+
+
+/*@endregion s01-L1885*/
+/*@region s01-L2265*/
+/* ---------- the circular wipe into the atlas ----------
+   The accent opens out of the pressed button first, the atlas's own ground
+   follows a beat behind it, and the atlas is uncovered underneath. Leaving
+   runs the ground back down into the same point. */
+.way-iris{position:fixed;inset:0;z-index:96;pointer-events:none;visibility:hidden;will-change:clip-path}
+.way-iris.on{visibility:visible}
+.way-iris.b{background:var(--ground)}
+.way-iris.go{transition:clip-path var(--t-slow) cubic-bezier(.76,0,.24,1)}
+.way-iris.b.go{transition-delay:.09s}
+.way-iris.out{opacity:0;transition:opacity var(--t-slow) var(--ease)}
+.atlas-panel.instant{transition:none!important}
+
+@media(prefers-reduced-motion:reduce){
+  .lp-enter-ring,.lp-grain{animation:none}
+  .lp-gfx .g-grow,.lp-gfx .g-pop,.lp-gfx .g-draw,.lp-gfx .g-rise{transition:none;transform:none;opacity:1;stroke-dashoffset:0}
+  .way-iris{display:none}
+  #lpTexture{transition:none}
+}
+
+/* ================= THE ATLAS, IN THE LANDING'S CLOTHES =================
+   The atlas takes the landing's palette, type and shapes so that passing
+   through the wipe is a change of room rather than a change of building:
+   The page's navy (dark) or cream and navy (light) for the ground, a navy bar
+   across the top in both themes, Instrument Sans for names and headings,
+   Space Mono for labels, rounded panels and pill buttons, and a still grain
+   over the ground. Nothing here moves: the atlas is a tool used for long
+   stretches, so its entrances are shortened to a plain fade and the hover
+   slides, blurs and staggered rows are taken out. The wet/dry stains and the
+   accent are left as they were, because they carry meaning. */
+:root{
+  --serif:'Atlas Text','Atlas Text',ui-sans-serif,system-ui,sans-serif;
+  --label:'Atlas Text',ui-monospace,monospace;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+}
+:root[data-theme="dark"]{
+  --ground:#031b36; --surface:#0a2544; --surface2:#0d2b4e; --raise:#143862;
+  --rule:#1d3a5e; --rule-soft:#10294a; --rule-2:#2b4a72;
+  --ink:#fdffee; --ink2:#cfd4cc; --ink3:#a3adb3; --ink4:#8b98a6; --ink5:#74849b;
+  --hover:#0b2849; --panel:#0a2544; --sunk:#021530; --sunk2:#06203f;
+  --mast-a:#031b36; --mast-b:#031b36; --field:#06203f;
+  --rgb-ground:3,27,54; --rgb-panel:10,37,68; --rgb-surface:10,37,68;
+  --rgb-edge:140,162,190; --rgb-ring:150,172,198; --rgb-ink:253,255,238; --rgb-scrim:1,10,22;
+  --lift:0 1px 0 rgba(253,255,238,.03),0 18px 40px -24px rgba(0,0,0,.6);
+  --lift-2:0 24px 60px -28px rgba(0,0,0,.7);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --leak:rgba(221,211,255,.07);
+}
+:root[data-theme="light"]{
+  --ground:#fbfcf4; --surface:#ffffff; --surface2:#f2f5ee; --raise:#e7ece4;
+  --rule:#d8ddd3; --rule-soft:#e7ebe2; --rule-2:#c2cabf;
+  --ink:#031b36; --ink2:#243e5c; --ink3:#4a5f78; --ink4:#5d7088; --ink5:#72849a;
+  --hover:#f1f4ea; --panel:#ffffff; --sunk:#f2f5ed; --sunk2:#f6f8f0;
+  --mast-a:#031b36; --mast-b:#031b36; --field:#ffffff;
+  --rgb-ground:251,252,244; --rgb-panel:255,255,255; --rgb-surface:255,255,255;
+  --rgb-edge:74,95,120; --rgb-ring:93,112,136; --rgb-ink:3,27,54; --rgb-scrim:3,27,54;
+  --lift:0 1px 2px rgba(3,27,54,.05);
+  --lift-2:0 18px 44px -24px rgba(3,27,54,.28);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .01 0 0 0 0 .1 0 0 0 0 .21 0 0 0 .045 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --leak:rgba(0,167,225,.05);
+}
+
+
+/*@endregion s01-L2265*/
+/*@region s01-L2331*/
+/* ---------- the bar across the top is the landing's nav, in both themes ---------- */
+.masthead{background:#031b36;border-bottom:1px solid rgba(253,255,238,.1);color:#fdffee;padding-top:12px;padding-bottom:12px}
+.masthead .wordmark{color:#fdffee;font-family:var(--serif);font-weight:600;letter-spacing:-.015em}
+.masthead .wordmark:hover{background:rgba(253,255,238,.08)}
+.masthead .wordmark .mark{filter:none}
+.masthead .mast-note{color:rgba(253,255,238,.62);font-family:var(--sans);letter-spacing:0}
+.masthead .mast-note em,.masthead .mast-note b{color:rgba(253,255,238,.9)}
+.masthead .way-out{color:rgba(253,255,238,.75);font-family:var(--sans);font-size:13.5px;letter-spacing:0;text-transform:none;
+  border:1px solid rgba(253,255,238,.22);border-radius:999px;padding:8px 14px}
+.masthead .way-out:hover{color:#fdffee;border-color:var(--iodine)}
+.masthead .way-out kbd{color:rgba(253,255,238,.55);border-color:rgba(253,255,238,.2);border-radius:4px}
+.masthead .theme-seg{background:transparent;border:1px solid rgba(253,255,238,.22);border-radius:999px;box-shadow:none}
+.masthead .theme-seg button{background:transparent;border:0;color:rgba(253,255,238,.7);font-family:var(--sans);font-size:12.5px;letter-spacing:0;text-transform:none;padding:6px 13px}
+.masthead .theme-seg button[aria-pressed="true"]{background:rgba(253,255,238,.14);color:#fdffee}
+
+/* ---------- the rail ---------- */
+.rail{background:rgba(var(--rgb-panel),.45);border-right-color:var(--rule-soft)}
+.rail button{font-family:var(--serif);font-size:15px;font-weight:500;letter-spacing:-.005em;text-transform:none;
+  color:var(--ink3);padding:9px 18px 9px 15px;border-radius:0 999px 999px 0;margin-right:12px}
+.rail button:hover{color:var(--ink);background:var(--hover)}
+.rail button[aria-current="true"]{color:var(--ink);background:rgba(var(--rgb-ink),.06)}
+.rail .num{font-family:var(--label);font-size:10.5px}
+.rail-head{font-family:var(--label);font-size:10.5px;letter-spacing:.08em}
+.grad-toggle{border-radius:999px;font-family:var(--sans);font-size:13px;letter-spacing:0;text-transform:none}
+
+
+/*@endregion s01-L2331*/
+/*@region s07-v94-gates-L2823*/
+
+.v94-note{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px 9px 14px;border-radius:10px;
+  background:rgba(var(--rgb-amber),.1);border:1px solid rgba(var(--rgb-amber),.3);color:var(--ink2);font-size:13.5px;line-height:1.4}
+.v94-note[hidden]{display:none}
+.v94-note span{flex:1 1 auto;min-width:0}
+.v94-note-go{all:unset;cursor:pointer;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.v94-note-x{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:var(--ink3)}
+.v94-note-x:hover{background:var(--hover);color:var(--ink)}
+.v94-note :focus-visible{outline:2px solid var(--iodine);outline-offset:2px}
+.v94-consent-short{margin:4px 0 6px}
+.v94-consent-more{margin:0 0 10px}
+.v94-consent-more summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:13.5px}
+.v94-consent-more p{margin-top:6px}
+
+/*@endregion s07-v94-gates-L2823*/
+/*@region s09-v94-mobile-L2843*/
+
+.v94-glist{display:none}
+@media (max-width:700px){
+  /* one short row */
+  .masthead{padding-top:8px!important;padding-bottom:8px!important;gap:8px!important;flex-wrap:nowrap!important;
+    transition:transform var(--t-mid) var(--ease),opacity var(--t-mid) var(--ease)}
+  .masthead .mast-note{display:none!important}
+  .masthead .wordmark span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .masthead .wordmark .mark{height:28px;width:28px}
+  .masthead :is(.way-out,.theme-seg button){white-space:nowrap}
+  .masthead .theme-seg{flex:none;display:flex}
+  .masthead .way-out{padding:6px 10px!important;font-size:13px!important;margin-left:auto}
+  .masthead .way-out kbd{display:none}
+  .masthead .theme-seg button{padding:5px 9px!important;font-size:12.5px!important}
+  .atlas-panel.v94-hide-head .masthead{transform:translateY(-100%);margin-bottom:calc(-1 * var(--v94-mh,52px))}
+  .v94-note{font-size:12.5px;padding:7px 10px;margin-bottom:10px}
+  /* the graph as a list */
+  #v-graph:not(.v94-map) .v94-glist{display:block}
+  #v-graph:not(.v94-map) > :not(.v94-glist){display:none!important}
+  .v94-glist-lede{font-size:14px;color:var(--ink2);margin:4px 0 12px}
+  .v94-glist-find{position:relative}
+  .v94-glist-find input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px}
+  .v94-glist-sug{display:grid;gap:2px;margin-top:6px}
+  .v94-glist-sug button,.v94-gl-row{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:8px}
+  .v94-glist-sug button:hover,.v94-gl-row:hover,.v94-glist-sug button:focus-visible,.v94-gl-row:focus-visible{background:var(--hover)}
+  .v94-gl-head{margin:16px 0 6px;font:600 17px/1.3 var(--sans);color:var(--ink)}
+  .v94-gl-sec{margin:14px 0 4px;font:11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+  .v94-gl-row{border-top:1px solid var(--rule-soft);border-radius:0}
+  .v94-gl-row b{display:block;font-weight:500;color:var(--ink)}
+  .v94-gl-row small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #v94GMap{margin-top:18px}
+}
+
+/*@endregion s09-v94-mobile-L2843*/
+/*@region s11-v95-L2892*/
+/* ---------- the atlas ---------- */
+.view h2,.sheet h2,.open-h,.modal h2{font-family:var(--sans);font-weight:500;letter-spacing:-.025em}
+.eyebrow,.rail-head,.v95-mono{font-family:var(--mono)!important;letter-spacing:.06em!important;text-transform:uppercase}
+.rail button{border-radius:6px}
+.rail button[aria-current="true"]{background:var(--surface2)!important;box-shadow:inset 2px 0 0 var(--iodine)!important}
+.act{border-radius:6px!important;font-family:var(--mono)!important;font-size:12.5px!important;text-transform:uppercase;letter-spacing:.04em}
+.act:not(.ghost){background:var(--ink)!important;color:var(--ground)!important;border-color:var(--ink)!important}
+.act:not(.ghost):hover{background:var(--iodine)!important;border-color:var(--iodine)!important;color:var(--on-iodine)!important}
+:root[data-theme="dark"] .row:hover,:root[data-theme="dark"] .mentor-row{background:rgba(255,255,255,.015)}
+.mentor-row,.unit-card,.wdcard,.xf,.experience-consent,.v94-note,.notes-grid > *{border-radius:10px}
+:root[data-theme="dark"] .wdcard,:root[data-theme="dark"] .mentor-row,:root[data-theme="dark"] .xf{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.005)),var(--panel);border:1px solid var(--rule)}
+.seg{border-radius:6px!important}
+.seg button{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+.seg button[aria-pressed="true"]{background:var(--ink)!important;color:var(--ground)!important}
+.v94-note{background:rgba(var(--rgb-amber),.08);border-color:rgba(var(--rgb-amber),.28)}
+:root[data-theme="light"] .rail{border-color:var(--rule)}
+:root[data-theme="light"] .row{border-bottom-style:dashed}
+
+.v95-sphere-tip{position:absolute;z-index:3;transform:translate(14px,-50%);pointer-events:none;opacity:0;transition:opacity var(--t-fast);
+  padding:7px 10px;border-radius:8px;background:rgba(3,27,54,.94);border:1px solid rgba(212,167,44,.4);color:#fdffee;font:12px/1.35 var(--mono);max-width:260px}
+:root[data-theme="light"] .v95-sphere-tip{background:rgba(253,255,238,.96);border-color:rgba(0,121,168,.45);color:#031b36}
+.v95-sphere-tip.on{opacity:1}
+.v95-sphere-tip b{display:block;font:500 13px/1.3 var(--sans)}
+.v95-sphere-tip span{display:block;opacity:.75;margin-top:2px}
+
+
+/*@endregion s11-v95-L2892*/
+/*@region shellcss-tail*/
+
+/*@endregion shellcss-tail*/

@@ -1,0 +1,138 @@
+/*@region s01-L1330*/
+/* ================= GRADUATE VIEW =================
+   Not a third theme competing with dark and light, but a coat worn over
+   either: the accent moves from iodine to a graduate green, the ground takes a
+   faint wash of it, and the eight programs get a palette of their own. The
+   ink ramp, the rules and the wet/dry stains are untouched, because the page is
+   still the same page - it is only being read for a different purpose. */
+:root{
+  --prog-colors:#3fb984,#5fa8de,#d08a55,#a98ad4,#cc5f74,#5fb0b8,#b09a63,#7fae5a,#c2a05e,#8f95c8;
+}
+:root[data-grad="on"]{
+  --iodine:#3fb984; --on-iodine:#04140d;
+  --rgb-amber:63,185,132;
+}
+:root[data-grad="on"][data-theme="light"]{
+  --iodine:#0b7a55; --on-iodine:#ffffff;
+  --rgb-amber:11,122,85;
+}
+:root[data-grad="on"][data-theme="dark"] body,
+:root[data-grad="on"][data-theme="dark"] #landing{
+  background:radial-gradient(150% 105% at 50% -12%,rgba(63,185,132,.075),rgba(63,185,132,0) 58%),var(--ground);
+}
+:root[data-grad="on"][data-theme="light"] body,
+:root[data-grad="on"][data-theme="light"] #landing{
+  background:radial-gradient(150% 105% at 50% -12%,rgba(11,122,85,.06),rgba(11,122,85,0) 58%),var(--ground);
+}
+/* the way in and out of it, at the head of the rail */
+.grad-toggle{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;
+  margin:0 14px 14px;padding:9px 11px;border:1px solid var(--rule);border-radius:2px;
+  background:var(--field);font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink3);transition:border-color var(--t-fast),color var(--t-fast),background var(--t-fast);
+}
+.grad-toggle:hover{border-color:var(--iodine);color:var(--ink)}
+.grad-toggle[hidden]{display:none}
+.grad-toggle .gt-dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--rule-2);flex:none;
+  transition:background var(--t-fast),border-color var(--t-fast)}
+.grad-toggle[aria-pressed="true"]{border-color:var(--iodine);color:var(--ink);background:var(--hover)}
+.grad-toggle[aria-pressed="true"] .gt-dot{background:var(--iodine);border-color:var(--iodine)}
+.grad-toggle small{margin-left:auto;font-size:9.5px;letter-spacing:.06em;color:var(--ink5);
+  font-variant-numeric:tabular-nums}
+/* the program legend replaces the school list while the view is on */
+.prog-legend{padding:0 18px;display:flex;flex-direction:column;gap:7px}
+.prog-legend[hidden]{display:none}
+.prog-legend button{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink2);
+  padding:1px 0;transition:color var(--t-fast);
+}
+.prog-legend button:hover{color:var(--ink)}
+.prog-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.prog-legend small{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink5);
+  font-variant-numeric:tabular-nums}
+.grad-note{margin:14px 18px 0;padding-top:12px;border-top:1px solid var(--rule-soft);
+  font-size:11.5px;color:var(--ink4);line-height:1.5}
+.grad-note[hidden]{display:none}
+/* a banner on the views that are being narrowed, so the narrowing is never silent */
+.grad-band{
+  display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:10px 14px;
+  border:1px solid color-mix(in srgb,var(--iodine) 40%,transparent);border-radius:2px;
+  background:color-mix(in srgb,var(--iodine) 7%,transparent);
+  font-size:13px;color:var(--ink2);
+}
+.grad-band[hidden]{display:none}
+/* On a narrow screen the rail is one horizontal strip, so the stacked blocks
+   that belong to this view would make it several hundred pixels tall. They go
+   the way the lab-setting legend already goes; the switch stays, as a tab like
+   the others, and the way back out is still on the band inside each view.
+   This has to sit after the rules above: a media query adds no specificity. */
+@media(max-width:900px){
+  .prog-legend,.grad-note,.rail-gd{display:none}
+  .grad-toggle{margin:0;border:0;border-bottom:3px solid transparent;border-radius:0;
+    background:none;padding:12px 15px;white-space:nowrap;flex:none}
+  .grad-toggle small{margin-left:5px}
+  .grad-toggle[aria-pressed="true"]{background:var(--hover);border-bottom-color:var(--iodine)}
+}
+.grad-band b{font-weight:500;color:var(--ink)}
+.grad-band button{all:unset;cursor:pointer;margin-left:auto;font-family:var(--mono);font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--iodine);white-space:nowrap}
+
+
+/*@endregion s01-L1330*/
+/*@region s01-L1787*/
+/* the graduate coat washes the atlas's ground; the landing keeps its own navy under it */
+:root[data-grad="on"][data-theme] #landing{background:var(--lp-navy)}
+#landing a{color:inherit;text-decoration:none;border-bottom:0}
+#landing button{cursor:pointer;font:inherit}
+/* zero specificity, so every section's own spacing wins over the reset */
+:where(#landing) :where(h1,h2,h3,p,figure,ol){margin:0}
+
+/*@endregion s01-L1787*/
+/*@region s12-v98-L3406*/
+/* v103 R6: keep Directory physician controls in predictable desktop rows. */
+@media(min-width:681px){
+  #dFilterGrid{
+    grid-template-columns:minmax(260px,2fr) repeat(3,minmax(150px,1fr));
+    grid-template-areas:
+      "q inst unit lab"
+      "phys spec incl sort";
+  }
+  #dFilterGrid #dQWrap{grid-area:q}
+  #dFilterGrid #dInstWrap{grid-area:inst}
+  #dFilterGrid #dUnitWrap{grid-area:unit}
+  #dFilterGrid #dLabWrap{grid-area:lab}
+  #dFilterGrid #dPhysWrap{grid-area:phys;align-self:end}
+  #dFilterGrid #dSpecWrap{grid-area:spec}
+  #dFilterGrid #dPhysControls{grid-area:incl;min-width:0;padding-bottom:0}
+  #dFilterGrid #dPhysControls .keepbox{min-height:38px;align-items:center}
+  #dFilterGrid #dSortWrap{grid-area:sort}
+}
+
+/* v103 R8: Department / center picker polish. */
+.dunit-btn{min-height:38px;display:flex;align-items:center;justify-content:space-between;border-radius:4px;padding:8px 10px}
+.dunit-btn::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform var(--t-fast) var(--ease)}
+.dunit-btn[aria-expanded="true"]::after{transform:translateY(3px) rotate(-135deg)}
+.dunit-pop{width:min(460px,calc(100vw - 32px))}
+.dunit-list{max-height:360px}
+.dunit-opt{min-height:44px}
+.dunit-opt[data-selected="true"]{background:var(--surface2)}
+.dunit-opt:focus-within{outline:2px solid rgba(var(--rgb-amber),.32);outline-offset:-2px}
+.dunit-opt small{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:600px){
+  .dunit-pop{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:min(72vh,560px);display:grid;grid-template-rows:auto 1fr auto}
+  .dunit-list{max-height:none}
+}
+#mentorSort{text-align:center;text-align-last:center}
+#mentorSort option{text-align:center}
+
+
+/*@endregion s12-v98-L3406*/
+/*@region s13-v103-find-redesign-L4835*/
+/* v103 R36: Clinical view mode removed; clinicians get a second profile card. */
+#dPhysWrap,#dPhysControls,#dSpecWrap,#fPhysWrap,#fPhysFilters,#fxPhysButton,#fxSpecButton,#fxInclButton,#fxSpecPanel,
+.fx-pill-clear[data-fx-for="fxPhysButton"],.fx-pill-clear[data-fx-for="fxSpecButton"],.fx-pill-clear[data-fx-for="fxInclButton"]{display:none!important}
+.clinical-card.r36-card{margin-top:14px}
+.clinical-card.r36-card .kvs{margin:0}
+.clinical-card.r36-card .kvs dd{overflow-wrap:anywhere}
+
+/*@endregion s13-v103-find-redesign-L4835*/

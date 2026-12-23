@@ -1,8 +1,8 @@
-# Lab Atlas: data collection scripts
+# Lab Atlas: data collection scripts and web page code
 
 These are the scripts the Lab Atlas team uses to collect and check the public information shown in Emory
 Lab Atlas. They run on our own computers. The website itself never runs them and never contacts these
-sources. It is one static HTML file built from their output.
+sources. It is one static HTML file built from their output. Its code is in [`website/`](website/).
 
 For the overall picture, see the flow chart in `docs/lab_atlas_flow.pdf`.
 
@@ -143,12 +143,12 @@ them it uses plain HTTPS.
 
 ## Not included here
 
-- **The website code.** The website code and the build that turns this data into the single HTML file live
-  in the main Lab Atlas repository; we can share it on request.
+- **The website's data and pictures.** The page's code is in [`website/`](website/), without the faculty data, photographs or
+  Emory crest artwork. The data is available on request.
 - **The collected data and the classifier's training labels**, apart from `honors_lists.json` (honors theses that
   departments and faculty list publicly: advisor, year, department, title and source). These are data files rather than scripts.
-- **The list of duplicate faculty records to merge** (`merge_pairs.json`), because it contains work email addresses.
   They contain only public information about faculty, and are available on request.
+- **The list of duplicate faculty records to merge** (`merge_pairs.json`), because it contains work email addresses.
 - **Internal tools** for publishing new versions to our team's shared drive.
 
 ## Privacy

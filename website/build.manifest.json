@@ -1,0 +1,1051 @@
+{
+ "source": "Emory_Lab_Atlas_v121.html",
+ "entries": [
+  {
+   "file": "src/core/shell.html",
+   "region": "m1"
+  },
+  {
+   "text": "<style>"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L27"
+  },
+  {
+   "file": "src/styles/tokens.css",
+   "region": "s01-L28"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L107"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L120"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s01-L133"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L216"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L218"
+  },
+  {
+   "file": "src/views/atlas/view.css",
+   "region": "s01-L223"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L273"
+  },
+  {
+   "file": "src/views/atlas/view.css",
+   "region": "s01-L287"
+  },
+  {
+   "file": "src/views/graph/view.css",
+   "region": "s01-L352"
+  },
+  {
+   "file": "src/views/atlas/view.css",
+   "region": "s01-L363"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L470"
+  },
+  {
+   "file": "src/views/directory/view.css",
+   "region": "s01-L508"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L546"
+  },
+  {
+   "file": "src/views/graph/view.css",
+   "region": "s01-L573"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s01-L701"
+  },
+  {
+   "file": "src/views/dialogs/view.css",
+   "region": "s01-L702"
+  },
+  {
+   "file": "src/views/notes/view.css",
+   "region": "s01-L770"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s01-L782"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L800"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L815"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s01-L888"
+  },
+  {
+   "file": "src/views/notes/view.css",
+   "region": "s01-L933"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L944"
+  },
+  {
+   "file": "src/views/atlas/view.css",
+   "region": "s01-L969"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s01-L1006"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L1103"
+  },
+  {
+   "file": "src/views/atlas/view.css",
+   "region": "s01-L1154"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L1185"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s01-L1195"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L1243"
+  },
+  {
+   "file": "src/legacy/retired.css",
+   "region": "s01-L1330"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L1408"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s01-L1443"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L1479"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L1508"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L1528"
+  },
+  {
+   "file": "src/views/graph/view.css",
+   "region": "s01-L1544"
+  },
+  {
+   "file": "src/views/experience/view.css",
+   "region": "s01-L1546"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L1760"
+  },
+  {
+   "file": "src/legacy/retired.css",
+   "region": "s01-L1787"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L1793"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s01-L1885"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L1953"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s01-L2265"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L2326"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s01-L2331"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L2356"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L2363"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s01-L2381"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s01-L2395"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s01-L2403"
+  },
+  {
+   "file": "src/views/mentors/view.css",
+   "region": "s01-L2538"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s01-L2566"
+  },
+  {
+   "file": "src/views/experience/view.css",
+   "region": "s01-L2603"
+  },
+  {
+   "text": "</style>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j02-L2662"
+  },
+  {
+   "text": "</script>\n<style id=\"v93\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s03-v93-L2663"
+  },
+  {
+   "file": "src/views/mentors/view.css",
+   "region": "s03-v93-L2664"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-conf\">"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s04-v94-conf-L2679"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-mentors\">"
+  },
+  {
+   "file": "src/views/mentors/view.css",
+   "region": "s05-v94-mentors-L2682"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-landing\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s06-v94-landing-L2686"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s06-v94-landing-L2687"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-gates\">"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s07-v94-gates-L2823"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-find\">"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s08-v94-find-L2837"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-mobile\">"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s09-v94-mobile-L2843"
+  },
+  {
+   "text": "</style>\n<style id=\"v94-a11y\">"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s10-v94-a11y-L2876"
+  },
+  {
+   "text": "</style>\n<style id=\"v95\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s11-v95-L2880"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "s11-v95-L2892"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s11-v95-L2917"
+  },
+  {
+   "text": "</style>\n<style id=\"v98\">"
+  },
+  {
+   "file": "src/assets/fonts.css",
+   "region": "s12-v98-L3100"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s12-v98-L3104"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s12-v98-L3136"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "s12-v98-L3367"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s12-v98-L3377"
+  },
+  {
+   "file": "src/views/directory/view.css",
+   "region": "s12-v98-L3383"
+  },
+  {
+   "file": "src/legacy/retired.css",
+   "region": "s12-v98-L3406"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s12-v98-L3442"
+  },
+  {
+   "text": "</style>\n<style id=\"v103-find-redesign\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s13-v103-find-redesign-L3449"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s13-v103-find-redesign-L3450"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s13-v103-find-redesign-L4599"
+  },
+  {
+   "file": "src/views/directory/view.css",
+   "region": "s13-v103-find-redesign-L4609"
+  },
+  {
+   "file": "src/legacy/retired.css",
+   "region": "s13-v103-find-redesign-L4835"
+  },
+  {
+   "text": "</style>\n<style id=\"v113css\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s14-v113css-L4842"
+  },
+  {
+   "file": "src/styles/tokens.css",
+   "region": "s14-v113css-L4843"
+  },
+  {
+   "file": "src/views/directory/view.css",
+   "region": "s14-v113css-L4859"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s14-v113css-L4880"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s14-v113css-L4883"
+  },
+  {
+   "text": "</style>\n<script>"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j15-L4895"
+  },
+  {
+   "text": "</script>\n\n<style id=\"v115css\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s16-v115css-L4954"
+  },
+  {
+   "file": "src/views/graph/view.css",
+   "region": "s16-v115css-L4955"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s16-v115css-L4960"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s16-v115css-L4962"
+  },
+  {
+   "text": "</style>\n\n<style id=\"v116css\">"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "s17-v116css-L4992"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "s17-v116css-L4996"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "s17-v116css-L5001"
+  },
+  {
+   "text": "</style>\n\n<style id=\"v118graph\">"
+  },
+  {
+   "file": "src/views/graph/view.css",
+   "region": "s18-v118graph-L5025"
+  },
+  {
+   "text": "</style>\n<style id=\"v118links\">"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "s19-v118links-L5052"
+  },
+  {
+   "text": "</style>\n<style id=\"v119deg\">"
+  },
+  {
+   "file": "src/views/notes/view.css",
+   "region": "s20-v119deg-L5053"
+  },
+  {
+   "file": "src/styles/tokens.css",
+   "region": "tokens-tail"
+  },
+  {
+   "file": "src/styles/base.css",
+   "region": "base-tail"
+  },
+  {
+   "file": "src/styles/components.css",
+   "region": "components-tail"
+  },
+  {
+   "file": "src/styles/shell.css",
+   "region": "shellcss-tail"
+  },
+  {
+   "file": "src/views/landing/view.css",
+   "region": "landing-tail"
+  },
+  {
+   "file": "src/views/atlas/view.css",
+   "region": "atlas-tail"
+  },
+  {
+   "file": "src/views/find/view.css",
+   "region": "find-tail"
+  },
+  {
+   "file": "src/views/directory/view.css",
+   "region": "directory-tail"
+  },
+  {
+   "file": "src/views/graph/view.css",
+   "region": "graph-tail"
+  },
+  {
+   "file": "src/views/profile/view.css",
+   "region": "profile-tail"
+  },
+  {
+   "file": "src/views/experience/view.css",
+   "region": "experience-tail"
+  },
+  {
+   "file": "src/views/mentors/view.css",
+   "region": "mentors-tail"
+  },
+  {
+   "file": "src/views/notes/view.css",
+   "region": "notes-tail"
+  },
+  {
+   "file": "src/views/dialogs/view.css",
+   "region": "dialogs-tail"
+  },
+  {
+   "text": "</style>\n</head>\n"
+  },
+  {
+   "file": "src/core/shell.html",
+   "region": "m5055"
+  },
+  {
+   "file": "src/views/landing/view.html",
+   "region": "m5059"
+  },
+  {
+   "file": "src/views/dialogs/view.html",
+   "region": "m5177"
+  },
+  {
+   "file": "src/core/shell.html",
+   "region": "m5181"
+  },
+  {
+   "file": "src/views/atlas/view.html",
+   "region": "m5221"
+  },
+  {
+   "file": "src/views/find/view.html",
+   "region": "m5272"
+  },
+  {
+   "file": "src/views/directory/view.html",
+   "region": "m5336"
+  },
+  {
+   "file": "src/views/graph/view.html",
+   "region": "m5362"
+  },
+  {
+   "file": "src/views/experience/view.html",
+   "region": "m5418"
+  },
+  {
+   "file": "src/views/mentors/view.html",
+   "region": "m5608"
+  },
+  {
+   "file": "src/views/notes/view.html",
+   "region": "m5622"
+  },
+  {
+   "file": "src/core/shell.html",
+   "region": "m5647"
+  },
+  {
+   "file": "src/views/dialogs/view.html",
+   "region": "m5650"
+  },
+  {
+   "file": "src/views/find/view.html",
+   "region": "m5685"
+  },
+  {
+   "file": "src/views/profile/view.html",
+   "region": "m5701"
+  },
+  {
+   "text": "<script id=\"atlasdata\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlasdata.json"
+  },
+  {
+   "text": "</script>\n<script id=\"surehist\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/surehist.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlasgrantfix\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlasgrantfix.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlaslinks\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlaslinks.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlasphys\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlasphys.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlastags\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlastags.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlasinst\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlasinst.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlasvec\" type=\"application/octet-stream\" data-meta='{&quot;model&quot;:&quot;Xenova/bge-small-en-v1.5&quot;,&quot;modelRevision&quot;:&quot;6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4&quot;,&quot;library&quot;:&quot;@huggingface/transformers@3.8.1&quot;,&quot;dtype&quot;:&quot;q8&quot;,&quot;dims&quot;:384,&quot;count&quot;:7078,&quot;scale&quot;:127,&quot;namesHash&quot;:&quot;dba0e8d2685a67bccf08d3b2e74350e4ded9bbe20850a99167aed34178931984&quot;,&quot;recipeHash&quot;:&quot;51051ba282ae923f8bc9907d4f7bfe0594f657bc10e6b3fac30e506cea0ac1fc&quot;,&quot;descHash&quot;:&quot;1779de37fc335472bc111f9f3e9c6f95e8e411616aa374561443be5e40709d94&quot;}'>"
+  },
+  {
+   "file": "src/data/atlasvec.b64"
+  },
+  {
+   "text": "</script>\n<script id=\"atlas-sure-bootstrap\">"
+  },
+  {
+   "file": "src/views/mentors/view.js",
+   "region": "j29-atlas-sure-bootstrap-L5713"
+  },
+  {
+   "text": "</script>\n<script id=\"atlaskw\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlaskw.json"
+  },
+  {
+   "text": "</script>\n<script id=\"atlaslinkhealth\" type=\"application/json\">"
+  },
+  {
+   "file": "src/data/atlaslinkhealth.json"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j32-L5722"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j32-L5875"
+  },
+  {
+   "file": "src/assets/photos.js",
+   "region": "j32-L5931"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j32-L5971"
+  },
+  {
+   "file": "src/views/find/view.js",
+   "region": "j32-L6244"
+  },
+  {
+   "file": "src/views/graph/view.js",
+   "region": "j32-L6289"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j32-L6398"
+  },
+  {
+   "file": "src/views/experience/view.js",
+   "region": "j32-L6441"
+  },
+  {
+   "file": "src/core/router.js",
+   "region": "j32-L6527"
+  },
+  {
+   "file": "src/views/atlas/view.js",
+   "region": "j32-L6569"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j32-L6572"
+  },
+  {
+   "file": "src/views/atlas/view.js",
+   "region": "j32-L6602"
+  },
+  {
+   "file": "src/core/saved.js",
+   "region": "j32-L6693"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j32-L6957"
+  },
+  {
+   "file": "src/views/profile/view.js",
+   "region": "j32-L6972"
+  },
+  {
+   "file": "src/views/directory/view.js",
+   "region": "j32-L6994"
+  },
+  {
+   "file": "src/core/features.js",
+   "region": "j32-L7028"
+  },
+  {
+   "file": "src/views/directory/view.js",
+   "region": "j32-L8289"
+  },
+  {
+   "file": "src/core/features.js",
+   "region": "j32-L8344"
+  },
+  {
+   "file": "src/views/directory/view.js",
+   "region": "j32-L8705"
+  },
+  {
+   "file": "src/views/find/view.js",
+   "region": "j32-L8924"
+  },
+  {
+   "file": "src/core/features.js",
+   "region": "j32-L9015"
+  },
+  {
+   "file": "src/views/find/view.js",
+   "region": "j32-L9032"
+  },
+  {
+   "file": "src/views/profile/view.js",
+   "region": "j32-L9440"
+  },
+  {
+   "file": "src/views/graph/view.js",
+   "region": "j32-L9652"
+  },
+  {
+   "file": "src/views/notes/view.js",
+   "region": "j32-L10925"
+  },
+  {
+   "file": "src/views/find/view.js",
+   "region": "j32-L10998"
+  },
+  {
+   "file": "src/views/atlas/view.js",
+   "region": "j32-L11076"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j32-L11305"
+  },
+  {
+   "file": "src/views/atlas/view.js",
+   "region": "j32-L11480"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j32-L11504"
+  },
+  {
+   "file": "src/views/dialogs/view.js",
+   "region": "j32-L11578"
+  },
+  {
+   "file": "src/core/router.js",
+   "region": "j32-L11643"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j32-L11801"
+  },
+  {
+   "file": "src/core/router.js",
+   "region": "j32-L13051"
+  },
+  {
+   "text": "</script>\n\n<script>"
+  },
+  {
+   "file": "src/views/experience/view.js",
+   "region": "j33-L13057"
+  },
+  {
+   "text": "</script>\n\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j34-L13382"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j34-L13383"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j35-L13619"
+  },
+  {
+   "file": "src/views/mentors/view.js",
+   "region": "j35-L13620"
+  },
+  {
+   "file": "src/core/saved.js",
+   "region": "j35-L13675"
+  },
+  {
+   "file": "src/views/experience/view.js",
+   "region": "j35-L13694"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j35-L13744"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j36-L13761"
+  },
+  {
+   "file": "src/views/dialogs/view.js",
+   "region": "j36-L13826"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j36-L13903"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j37-L13923"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j37-L13924"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j38-L13943"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j38-L13944"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j39-L13955"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j39-L13956"
+  },
+  {
+   "file": "src/views/graph/view.js",
+   "region": "j39-L13957"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "j40-L14023"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j40-L14024"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j41-L14298"
+  },
+  {
+   "text": "</script>\n<script>"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j42-L14574"
+  },
+  {
+   "file": "src/legacy/clinical.js",
+   "region": "j42-L15019"
+  },
+  {
+   "file": "src/core/features.js",
+   "region": "j42-L16591"
+  },
+  {
+   "file": "src/legacy/clinical.js",
+   "region": "j42-L16612"
+  },
+  {
+   "file": "src/views/directory/view.js",
+   "region": "j42-L18164"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "j42-L18452"
+  },
+  {
+   "file": "src/core/features.js",
+   "region": "j42-L18465"
+  },
+  {
+   "file": "src/views/find/view.js",
+   "region": "j42-L18468"
+  },
+  {
+   "file": "src/legacy/clinical.js",
+   "region": "j42-L19472"
+  },
+  {
+   "file": "src/views/directory/view.js",
+   "region": "j42-L19571"
+  },
+  {
+   "file": "src/legacy/clinical.js",
+   "region": "j42-L20069"
+  },
+  {
+   "text": "</script>\n\n<script>"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j43-L20164"
+  },
+  {
+   "text": "</script>\n\n<script>"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j44-L20261"
+  },
+  {
+   "text": "</script>\n\n<script>"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j45-L20325"
+  },
+  {
+   "file": "src/views/profile/view.js",
+   "region": "j45-L20326"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "j45-L20349"
+  },
+  {
+   "text": "</script>\n\n<script>"
+  },
+  {
+   "file": "src/views/graph/view.js",
+   "region": "j46-L20458"
+  },
+  {
+   "file": "src/core/state.js",
+   "region": "state-tail"
+  },
+  {
+   "file": "src/core/features.js",
+   "region": "features-tail"
+  },
+  {
+   "file": "src/core/router.js",
+   "region": "router-tail"
+  },
+  {
+   "file": "src/core/shell.js",
+   "region": "shelljs-tail"
+  },
+  {
+   "file": "src/core/saved.js",
+   "region": "saved-tail"
+  },
+  {
+   "file": "src/views/landing/view.js",
+   "region": "landing-tail"
+  },
+  {
+   "file": "src/views/atlas/view.js",
+   "region": "atlas-tail"
+  },
+  {
+   "file": "src/views/find/view.js",
+   "region": "find-tail"
+  },
+  {
+   "file": "src/views/directory/view.js",
+   "region": "directory-tail"
+  },
+  {
+   "file": "src/views/graph/view.js",
+   "region": "graph-tail"
+  },
+  {
+   "file": "src/views/profile/view.js",
+   "region": "profile-tail"
+  },
+  {
+   "file": "src/views/experience/view.js",
+   "region": "experience-tail"
+  },
+  {
+   "file": "src/views/mentors/view.js",
+   "region": "mentors-tail"
+  },
+  {
+   "file": "src/views/notes/view.js",
+   "region": "notes-tail"
+  },
+  {
+   "file": "src/views/dialogs/view.js",
+   "region": "dialogs-tail"
+  },
+  {
+   "text": "</script>\n</body>\n</html>\n"
+  }
+ ]
+}

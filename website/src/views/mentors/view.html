@@ -1,0 +1,17 @@
+<!--@region m5608-->
+    <section class="view" id="v-mentors">
+      <div class="eyebrow">Undergraduate mentoring records</div>
+      <h2>Past undergraduate mentors</h2>
+      <p class="lede">This tab lists faculty who mentored undergraduates presenting at Emory’s SURE, SIRE, and spring/fall research symposia. Information is from the symposium abstract books from 2007 to 2026. Mentors outside the atlas are listed too. Open a row to find each project and the page of the book it comes from. Undergraduate students’ names are not shown. It also lists advisors of Emory College honors theses, taken from Emory’s theses and dissertations repository. Each thesis links to its record there.</p>
+      <div class="mentor-tools">
+        <label>Search<input id="mentorQ" type="search" autocomplete="off" placeholder="mentor or project"></label>
+        <label>Program<select id="mentorProg"><option value="">All</option><option value="SURE">SURE</option><option value="SIRE">SIRE</option><option value="URP">Spring/Fall (URP)</option><option value="Honors">Honors theses</option></select></label>
+        <label>Sort<select id="mentorSort"><option value="students">All students</option><option value="recent">Most recent</option><option value="name">Name</option></select></label>
+      </div>
+      <div class="seg wrap" id="mentorRecent"><button data-recent="" aria-pressed="true">All years</button><button data-recent="1" aria-pressed="false">Recent (<=3 yrs)</button></div>
+      <div class="mentor-counts" id="mentorCounts"></div>
+      <div class="mentor-rows" id="mentorRows"></div>
+    </section>
+
+
+<!--@endregion m5608-->

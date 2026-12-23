@@ -1,0 +1,28 @@
+<!--@region m5622-->
+    <section class="view" id="v-notes">
+      <div class="eyebrow">Provenance</div>
+      <h2>Disclaimers</h2>
+      <p class="lede" id="notesLede">Everything here is read from the source data. Nothing is fetched live.</p>
+      <div class="notes-grid" id="notesGrid"></div>
+
+      <!-- everything a reader only needs once: sources, method, coverage -->
+      <button class="supp-tile" id="suppTile" aria-expanded="false" aria-controls="suppBody">
+        <span class="supp-txt">
+          <span class="eyebrow">Supplemental</span>
+          <b>Sources, method and coverage</b>
+          <em id="suppCount"></em>
+        </span>
+        <span class="supp-caret">&#9662;</span>
+      </button>
+      <div class="supp-body" id="suppBody"><div class="supp-in">
+        <div class="notes-grid" id="suppGrid"></div>
+        <div class="note">
+          <h3>Setting coverage by school</h3>
+          <p id="covNote">Where a person appears on more than one sheet, one label follows them across all of their appointments.</p>
+          <table class="tbl" id="covTable"></table>
+        </div>
+      </div></div>
+
+    </section>
+
+<!--@endregion m5622-->

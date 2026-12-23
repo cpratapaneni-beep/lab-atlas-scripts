@@ -1,0 +1,86 @@
+<!--@region m5272-->
+    <section class="view" id="v-find">
+      <div class="eyebrow">Matching</div>
+      <h2>Find a lab</h2>
+      <p class="lede" id="findLede">Describe the work you want to do in your own words, such as &ldquo;hands-on bench work in vaccine immunology&rdquo;. The filters on the right are optional.</p>
+
+      <div class="finder">
+        <div class="finder-main">
+          <label class="fld-lab" for="fTopics">The work</label>
+          <textarea id="fTopics" rows="3" autocomplete="off" placeholder="single-cell sequencing of tumor immune escape &nbsp;·&nbsp; maternal health disparities &nbsp;·&nbsp; protein structure by cryo-EM"></textarea>
+          <div class="fld-hint">Plain sentences work. Related wording is matched too, so <em>heart</em> finds cardiac and cardiovascular labs, and a misspelling within one letter still lands.</div>
+          <div class="pick-label">Or start from one of these</div>
+          <div class="chip-row" id="pickTopics"></div>
+        </div>
+
+        <div class="finder-side">
+          <div class="f">
+            <label for="fSettings">Department / center</label>
+            <input id="fSettings" list="unitOptions" placeholder="Any department or center" autocomplete="off">
+            <datalist id="unitOptions"></datalist>
+          </div>
+          <div class="f">
+            <label for="fNames">A name you already have</label>
+            <input id="fNames" placeholder="Optional" autocomplete="off">
+          </div>
+          <div class="f" id="fPhysWrap" hidden>
+            <label class="keepbox"><input type="checkbox" id="fPhys"><span>Clinical view</span></label>
+          </div>
+          <div class="f" id="fPhysFilters" hidden>
+            <label class="keepbox"><input type="checkbox" id="fInclU"><span>Include unconfirmed clinicians</span></label>
+          </div>
+          <div class="f" id="fLabWrap">
+            <label id="fLabLabel">Lab setting</label>
+            <div class="seg wrap" id="fLab" role="group" aria-labelledby="fLabLabel"></div>
+            <label class="keepbox" id="fKeepWrap">
+              <input type="checkbox" id="fKeepUnc" checked>
+              <span id="fKeepTxt"></span>
+            </label>
+            <div class="hint" id="fLabCount"></div>
+          </div>
+          <div class="f" hidden>
+            <label id="fUgLabel">Personal experience</label>
+            <div id="fUg"></div><div id="fUgCount"></div>
+          </div>
+          <div class="f" id="fGdWrap" hidden data-v116-off="1">
+            <label id="fGdLabel">Graduate training</label>
+            <div class="seg wrap" id="fGd" role="group" aria-labelledby="fGdLabel"></div>
+            <div class="hint" id="fGdCount"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="finder-go">
+        <button class="act" id="fRun">Find labs</button>
+        <button class="act ghost" id="fClear">Clear</button>
+        <span class="hint" id="fReady"></span>
+      </div>
+
+      <!-- departments and centers suggested from whatever has been typed so far,
+           updated as it is typed rather than at the end -->
+      <div class="branches" id="fBranches" hidden></div>
+      <div id="fOut"></div>
+    </section>
+
+    <!-- DIRECTORY -->
+
+<!--@endregion m5272-->
+<!--@region m5685-->
+<div class="jump" id="jump" role="dialog" aria-modal="true" aria-labelledby="jumpName" aria-hidden="true">
+  <div class="jump-in">
+    <div class="eyebrow">Department</div>
+    <h3 id="jumpName"></h3>
+    <div class="jsub" id="jumpSub"></div>
+    <div class="jstats" id="jumpStats"></div>
+    <div class="jbar" id="jumpBar"></div>
+    <div class="jbar-key" id="jumpKey"></div>
+    <p class="jchar" id="jumpChar"></p>
+  </div>
+  <div class="jump-foot">
+    <button class="act" id="jumpMap">Show it on the map</button>
+    <button class="act ghost" id="jumpList">Browse these labs</button>
+    <button class="jx" id="jumpX">Close</button>
+  </div>
+</div>
+
+<!--@endregion m5685-->

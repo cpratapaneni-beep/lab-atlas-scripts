@@ -1,0 +1,175 @@
+/*@region s01-L107*/
+/* a single light source at the top of the page, so the ground is not a flat slab */
+:root[data-theme="light"] body{
+  background:radial-gradient(150% 105% at 50% -12%,rgba(0,167,225,.055),rgba(0,167,225,0) 58%),var(--ground);
+}
+:root[data-theme="dark"] body{
+  background:radial-gradient(150% 105% at 50% -12%,rgba(212,167,44,.06),rgba(212,167,44,0) 58%),var(--ground);
+}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:.01em}
+a{color:var(--iodine);text-decoration:none;border-bottom:1px solid rgba(var(--rgb-amber),.3)}
+a:hover{border-bottom-color:var(--iodine)}
+::selection{background:rgba(var(--rgb-amber),.28)}
+:focus-visible{outline:2px solid var(--iodine);outline-offset:2px}
+
+
+/*@endregion s01-L107*/
+/*@region s01-L218*/
+/* Inter fills the mono role, so anything numeric asks for tabular figures */
+.mast-note,.eyebrow,.rail button,.rail .num,.rail-head,.legend small,.chip,.labtag,
+.tbl th,.tbl td.n,.pager,.mini,.ghelp,.gcrumb button,.wiz-count,.pick,.recap dt,
+.key-eq .ct,.formula,.stat b,.sp,.num,.lk{font-variant-numeric:tabular-nums}
+
+
+/*@endregion s01-L218*/
+/*@region s01-L800*/
+/* v98: the hidden attribute always wins. Component rules such as .seg{display:flex} or rail button
+   display rules overrode it, so view-scoped tabs (UB4) and the Physician wet/dry row stayed visible
+   in real browsers while jsdom (no cascade for these) reported them hidden. */
+[hidden]{display:none!important}
+#viewSwitchLoader{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(4,7,12,.44);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity var(--t-fast) var(--ease)}
+#viewSwitchLoader.on{opacity:1;pointer-events:auto}
+#viewSwitchLoader[hidden]{display:none}
+#main{transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);will-change:opacity,transform}
+#main.v98-switching{opacity:.62;transform:translateY(5px)}
+.v98-loader-card{display:flex;align-items:center;gap:13px;padding:16px 18px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.v98-loader-card b{display:block;font:600 14px/1.1 var(--serif)}
+.v98-loader-card span{display:block;margin-top:4px;font:11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink4)}
+.v98-loader-mark{width:18px;height:18px;border:2px solid var(--rule-2);border-top-color:var(--iodine);border-radius:50%;animation:v98spin var(--t-slow) linear infinite}
+@keyframes v98spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}#viewSwitchLoader,#main{transition:none}.v98-loader-mark{animation:none}}
+
+/*@endregion s01-L800*/
+/*@region s01-L944*/
+/* ---------- motion: entrances that explain where a thing came from ---------- */
+.view.on{animation:viewIn var(--t-mid) cubic-bezier(.2,.72,.2,1)}
+.view#v-graph.on{animation:none}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
+
+.rows .row{opacity:0;animation:rowIn var(--t-mid) cubic-bezier(.2,.72,.2,1) forwards}
+@keyframes rowIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.rows .row:nth-child(1){animation-delay:0ms}
+.rows .row:nth-child(2){animation-delay:24ms}
+.rows .row:nth-child(3){animation-delay:48ms}
+.rows .row:nth-child(4){animation-delay:72ms}
+.rows .row:nth-child(5){animation-delay:96ms}
+.rows .row:nth-child(6){animation-delay:var(--t-fast)}
+.rows .row:nth-child(7){animation-delay:var(--t-fast)}
+.rows .row:nth-child(8){animation-delay:var(--t-fast)}
+.rows .row:nth-child(9){animation-delay:var(--t-fast)}
+.rows .row:nth-child(10){animation-delay:216ms}
+.rows .row:nth-child(11){animation-delay:var(--t-mid)}
+.rows .row:nth-child(12){animation-delay:var(--t-mid)}
+.rows .row:nth-child(13){animation-delay:var(--t-mid)}
+.rows .row:nth-child(14){animation-delay:var(--t-mid)}
+.rows .row:nth-child(n+15){animation-delay:var(--t-mid)}
+.row,.sub,.unit-row{transition:background var(--t-fast),transform var(--t-fast) cubic-bezier(.2,.72,.2,1)}
+.row:hover,.sub:hover{transform:translateX(3px)}
+
+
+/*@endregion s01-L944*/
+/*@region s01-L1528*/
+/* ---------- v72 dark-mode and input polish ---------- */
+.experience-fields input,.experience-fields select{
+  color:var(--ink);background:var(--field);border:1px solid var(--rule);
+  border-radius:2px;color-scheme:dark;
+}
+:root[data-theme="light"] .experience-fields input,
+:root[data-theme="light"] .experience-fields select{color-scheme:light}
+.experience-fields input::placeholder{color:var(--ink5)}
+.experience-fields select option{background:var(--panel);color:var(--ink)}
+:root[data-theme="light"] .experience-fields select option{background:#fff;color:var(--ink)}
+.experience-actions .hint{min-height:20px;color:var(--ink3)}
+.experience-form input:-webkit-autofill{
+  -webkit-text-fill-color:var(--ink);
+  box-shadow:0 0 0 1000px var(--field) inset;
+}
+
+
+/*@endregion s01-L1528*/
+/*@region s01-L2326*/
+/* ---------- the ground: still grain and a faint light from the upper left ---------- */
+.atlas-panel{background:var(--grain),radial-gradient(70% 55% at 0% 0%,var(--leak),transparent 70%),var(--ground)}
+:root[data-theme] body{background:var(--grain),var(--ground)}
+.atlas-panel main{background:transparent}
+
+
+/*@endregion s01-L2326*/
+/*@region s01-L2356*/
+/* ---------- type ---------- */
+.eyebrow,.pick-label,.kvs dt,.tbl th,.labtag.wdcard .wd-eye{font-family:var(--label);letter-spacing:.08em}
+.eyebrow{font-size:11.5px}
+.view h2{font-family:var(--serif);font-weight:600;letter-spacing:-.03em}
+h1,h2,h3{letter-spacing:-.02em}
+.row .nm{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+
+
+/*@endregion s01-L2356*/
+/*@region s01-L2381*/
+/* ---------- calmer motion ----------
+   One short fade when a view or a sheet arrives; nothing slides, blurs,
+   staggers or leans under the pointer. */
+.view.on{animation:skinFade var(--t-fast) ease-out}
+@keyframes skinFade{from{opacity:0}}
+.view.on.entering>*{animation:none}
+.rows .row{opacity:1;animation:none}
+.row:hover,.sub:hover{transform:none}
+.open-el{opacity:1;transform:none;filter:none;animation:skinFade var(--t-mid) ease-out backwards;animation-delay:0s}
+.sheet.on>*{animation:none}
+.act:hover,.pick:hover,.chip:hover,.station-card:hover{transform:none}
+.wordmark:hover .mark{transform:none}
+.unit-row .caret{transition:transform var(--t-fast) ease}
+@media(prefers-reduced-motion:reduce){.view.on,.open-el{animation:none}}
+
+/*@endregion s01-L2381*/
+/*@region s12-v98-L3104*/
+/* ================= v98: the review's cleanup =================
+   Two faces in one family, "Atlas Text": Adventor (TeX Gyre Adventor, the free
+   clone of ITC Avant Garde, GUST Font License) for every letter, and IBM Plex
+   Mono (SIL OFL) for digits only, so numbers line up wherever they appear.
+   Sentence case everywhere. One accent, Emory gold, in both themes. No glows,
+   blurs, rings, tickers or grain. */
+:root{
+  --sans:'Atlas Text',ui-sans-serif,system-ui,sans-serif; --serif:var(--sans); --mono:var(--sans);
+  --label:var(--sans); --display:var(--sans); --head:var(--sans);
+}
+/* the faintest grey carries small counts; in this face it needs the next step up to stay legible */
+:root[data-theme="dark"]{ --iodine:#d4a72c; --on-iodine:#031b36; --rgb-amber:212,167,44; --ink5:#8b98a6; }
+:root[data-theme="light"]{ --iodine:#8a6a12; --on-iodine:#ffffff; --rgb-amber:138,106,18; --ink5:#5d7088; }
+:root[data-grad="on"][data-theme="dark"]{ --iodine:#d4a72c; --on-iodine:#031b36; --rgb-amber:212,167,44; }
+:root[data-grad="on"][data-theme="light"]{ --iodine:#8a6a12; --on-iodine:#ffffff; --rgb-amber:138,106,18; }
+:root[data-theme] body,:root[data-grad="on"][data-theme] body{background:var(--ground)!important;font-family:var(--sans)}
+.atlas-panel,:root[data-theme] .atlas-panel{background:var(--ground)!important}
+:where(button,input,select,textarea,optgroup){font-family:inherit}
+
+/* sentence case and plain spacing, everywhere */
+:root[data-theme] body *{text-transform:none!important;letter-spacing:normal!important}
+:root[data-theme] body :is(h1,h2,h3){font-family:var(--sans)!important;font-weight:400!important;font-style:normal}
+:root[data-theme] body :is(b,strong){font-weight:700}
+/* small labels: a little smaller and quieter, never capitals */
+:is(.eyebrow,.rail-head,.v95-mono,.lp-label,.v95-eyebrow,.sec,.spec-head,.axis-cap span){font-size:13px!important;font-weight:400!important;color:var(--ink3)}
+
+/* no decoration that explains nothing */
+:root[data-theme] body *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+.landing-footer .lp-wrap::before,.landing-footer .lp-wrap::after{content:none!important}
+.v95-ring,.lp-texture,.lp-leak,.lp-grain,#landDots{display:none!important}
+:root[data-theme="light"] .lp-feature::after{content:"";position:absolute;inset:auto 0 0;height:30vh;background:linear-gradient(transparent,var(--ground));pointer-events:none}
+.v95-sphere{background:none!important}
+
+/*@endregion s12-v98-L3104*/
+/*@region s12-v98-L3367*/
+/* v103 R2: subtle transform/opacity transitions only; reduced-motion inherited above. */
+.view{transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.view[hidden]{opacity:0;transform:translateY(6px);pointer-events:none}
+#dPhysWrap,#dPhysControls,#dSpecWrap,#fPhysWrap,#fPhysFilters{transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+#dOut .row,#fOut .row{transition:background var(--t-fast),transform var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease)}
+#fOut .row{animation:v103FindIn var(--t-fast) var(--ease) both;animation-delay:min(calc(var(--i,0) * 18ms), 216ms)}
+@keyframes v103FindIn{from{opacity:0;transform:translateY(5px)}}
+.sheet,.scrim{transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+@media(prefers-reduced-motion:reduce){.view,#dPhysWrap,#dPhysControls,#dSpecWrap,#fPhysWrap,#fPhysFilters,#dOut .row,#fOut .row,.sheet,.scrim{transition:none!important;animation:none!important;transform:none!important}}
+
+
+/*@endregion s12-v98-L3367*/
+/*@region base-tail*/
+
+/*@endregion base-tail*/

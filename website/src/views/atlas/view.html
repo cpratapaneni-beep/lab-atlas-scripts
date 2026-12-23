@@ -1,0 +1,54 @@
+<!--@region m5221-->
+    <section class="view on" id="v-atlas">
+      <!-- The opening. The claim of the whole page is that a lab sits somewhere
+           on a wet-dry axis, so the first screen is that axis, drawn live from
+           the records the classifier could place. -->
+      <section class="opening" id="opening">
+       <div class="open-head">
+        <div class="opening-in">
+          <div class="eyebrow open-el" style="--d:.06s">Emory University</div>
+          <h1 class="open-h">
+            <span class="ln"><span class="hw" style="--d:.14s">The</span> <span class="hw" style="--d:.20s">whole</span> <span class="hw" style="--d:.26s">field,</span></span>
+            <span class="ln"><span class="hw" style="--d:.40s">bench</span> <span class="hw" style="--d:.46s">to</span> <span class="hw axis-word" style="--d:.52s">computer.</span></span>
+          </h1>
+          <p class="open-lede open-el" id="openLede" style="--d:.62s"></p>
+          <div class="open-cta open-el" style="--d:.72s">
+            <button class="act" id="openGraph">Open the graph</button>
+            <button class="act ghost" id="openFind">Find a lab</button>
+          </div>
+        </div>
+        <!-- Filled from the PHOTOS manifest in the script below. With no
+             photograph declared this element removes itself and the opening
+             stays a single column. -->
+        <figure class="open-photo open-el" id="openPhoto" style="--d:.44s"></figure>
+       </div>
+        <figure class="axis-fig open-el" style="--d:.34s">
+          <canvas id="axisCanvas" role="img" aria-label="How many investigators sit at each point between wet bench and dry computation"></canvas>
+          <figcaption class="axis-cap">
+            <span class="axis-end wet">Wet bench</span>
+            <span class="axis-mid" id="axisMid"></span>
+            <span class="axis-end dry">Dry &amp; computational</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <div class="hero-rule"></div>
+      <div class="hero">
+        <div class="hero-type">
+          <div class="eyebrow rise" style="--d:.1s">Overview</div>
+          <h2 class="l8-atlas-h"><span class="hw" style="--d:0.16s">Who</span> <span class="hw" style="--d:0.21s">is</span> <span class="hw" style="--d:0.27s">here,</span> <span class="hw" style="--d:0.33s">and</span> <span class="hw" style="--d:0.38s">how</span> <span class="hw" style="--d:0.44s">they</span> <span class="hw" style="--d:0.49s">work</span></h2>
+          <p class="lede rise" id="atlasLede" style="--d:.6s">Every investigator in the source data, grouped by school or institute.</p>
+        </div>
+        <figure class="specimen rise" style="--d:.36s">
+          <div class="spec-head"><b>Live sample</b> one investigator and their first-degree ties</div>
+          <canvas id="heroCanvas" role="img" tabindex="0"></canvas>
+          <figcaption class="spec-cap" id="heroCap"></figcaption>
+        </figure>
+      </div>
+      <div class="coverage" id="coverage"></div>
+      <div class="unit-list" id="unitList"></div>
+    </section>
+
+    <!-- FIND -->
+
+<!--@endregion m5221-->

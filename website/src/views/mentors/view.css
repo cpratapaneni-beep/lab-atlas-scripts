@@ -1,0 +1,57 @@
+/*@region s01-L2538*/
+/* ---------- v90: symposium mentoring history ---------- */
+.sure-badge{display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:3px 7px;border-radius:3px;border:1px solid rgba(var(--rgb-amber),.34);background:rgba(var(--rgb-amber),.09);color:var(--ink2);font:10.5px/1.1 var(--mono);letter-spacing:.04em;vertical-align:middle}
+.sure-badge.recent{border-color:rgba(var(--rgb-amber),.58);background:rgba(var(--rgb-amber),.17);color:var(--ink)}
+.row.sure-row{box-shadow:inset 2px 0 0 rgba(var(--rgb-amber),.54)}
+.sure-sec{margin-top:12px;padding:12px;border:1px solid rgba(var(--rgb-amber),.32);background:rgba(var(--rgb-surface),.34)}
+.sure-sec b{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ug)}
+.sure-list{display:grid;gap:9px;margin-top:9px}.sure-item{font-size:13px;line-height:1.4;color:var(--ink2)}.sure-item strong{font-variant-numeric:tabular-nums;color:var(--ink)}.sure-item em{display:block;color:var(--ink3);font-size:12px}.sure-caveat{margin:9px 0 0;color:var(--ink4);font-size:12px;line-height:1.45}
+.mentor-tools{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:10px;align-items:end;margin:18px 0 12px}
+.mentor-tools input,.mentor-tools select{width:100%;border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 10px;border-radius:3px}
+.mentor-tools label{display:grid;gap:5px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.mentor-counts{font-family:var(--mono);font-size:12px;color:var(--ink3);margin:7px 0 14px}
+.mentor-rows{display:grid;gap:8px}.mentor-row{border:1px solid var(--rule-soft);background:var(--panel);border-radius:3px;overflow:hidden}
+.mentor-top{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 13px}
+.mentor-top:focus-visible{outline:2px solid var(--iodine);outline-offset:-2px}
+.mentor-name{font-size:15px;color:var(--ink)}.mentor-meta{font:12px var(--mono);color:var(--ink3);margin-top:4px}.mentor-badges{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}
+.mentor-badges span{border:1px solid rgba(var(--rgb-amber),.32);padding:3px 6px;border-radius:3px;font:10.5px var(--mono);color:var(--ink2)}
+.mentor-detail{display:none;border-top:1px solid var(--rule-soft);padding:4px 13px 12px}.mentor-row.open .mentor-detail{display:block}
+.mentor-rec{padding:8px 0;border-top:1px solid var(--rule-soft);font-size:13px;color:var(--ink2)}.mentor-rec:first-child{border-top:0}.mentor-rec b{color:var(--ink);font-weight:500}.mentor-rec em{display:block;font-style:normal;color:var(--ink3);margin-top:2px}.mentor-rec small{display:block;font-family:var(--mono);color:var(--ink4);margin-top:3px}
+.mentor-profile{margin-top:8px}.mentor-profile button{border:1px solid var(--rule);background:var(--sunk);color:var(--ink);border-radius:3px;padding:6px 8px}.mentor-na{font:12px var(--mono);color:var(--ink4)}
+.grant-row{overflow-wrap:anywhere}.grant-row a{display:inline;color:var(--link);text-decoration:none}.grant-row a:focus-visible{outline:2px solid var(--iodine);outline-offset:2px}.grant-row a:hover{text-decoration:underline}.grant-link{font-family:var(--mono);font-size:12px;margin-left:5px;color:var(--ink3)}.grant-meta{display:block;margin-top:3px;color:var(--ink3);font-size:12px;line-height:1.35}.grant-ended{display:inline-flex;margin-left:6px;padding:2px 5px;border:1px solid rgba(var(--rgb-amber),.36);border-radius:3px;color:var(--ink2);font:10.5px var(--mono)}
+@media(max-width:760px){.mentor-tools{grid-template-columns:1fr}.mentor-top{grid-template-columns:1fr}.mentor-badges{justify-content:flex-start}}
+
+:root.theme-swap *,:root.theme-swap *::before,:root.theme-swap *::after{transition:none!important}
+
+/* ================= v92 =================
+   v91's additions, drawn in the styling the rest of the page
+   uses: saved investigators, and the experience form's transitions. */
+
+
+/*@endregion s01-L2538*/
+/*@region s03-v93-L2664*/
+/* v93: the mentor list. Name and years on their own lines, in the page's type. */
+.mentor-who{display:grid;gap:3px;min-width:0}
+.mentor-name{display:block;font:500 15.5px/1.3 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+.mentor-meta{display:block;margin-top:0;font:12px/1.4 var(--mono);color:var(--ink3);font-variant-numeric:tabular-nums}
+.mentor-badges span.in-atlas{border-color:var(--rule-2);color:var(--ink3)}
+.mentor-row{transition:border-color var(--t-fast)}
+.mentor-row:hover,.mentor-row.open{border-color:var(--rule-2)}
+.mentor-rec{display:grid;gap:2px}
+.mentor-rec b{font-weight:500}
+.mentor-when{font:11.5px var(--mono);color:var(--ink3)}
+.mentor-rec em{margin-top:2px}
+.mentor-anon{color:var(--ink4)!important;font-style:italic!important;font-weight:400!important}
+.mentor-rec small a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule-2);text-underline-offset:2px}
+.mentor-rec small a:hover{color:var(--ink2);text-decoration-color:currentColor}
+
+/*@endregion s03-v93-L2664*/
+/*@region s05-v94-mentors-L2682*/
+
+.sure-badge svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.sure-badge{white-space:nowrap}
+
+/*@endregion s05-v94-mentors-L2682*/
+/*@region mentors-tail*/
+
+/*@endregion mentors-tail*/

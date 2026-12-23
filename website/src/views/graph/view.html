@@ -1,0 +1,59 @@
+<!--@region m5362-->
+    <section class="view" id="v-graph">
+      <div class="v94-glist" id="v94GList">
+        <p class="v94-glist-lede">The map needs a wider screen. Here are the same connections as a list.</p>
+        <div class="v94-glist-find">
+          <label class="lp-sr" for="v94GQ">Find a person</label>
+          <input id="v94GQ" type="search" placeholder="Find a person by name" autocomplete="off">
+          <div class="v94-glist-sug" id="v94GSug"></div>
+        </div>
+        <div id="v94GOut"></div>
+        <button type="button" class="act ghost" id="v94GMap">Show the map anyway</button>
+      </div>
+      <div class="gbar">
+        <div class="seg" id="gMode">
+          <button data-m="units" aria-pressed="true">Map</button>
+          <button data-m="people" aria-pressed="false">Investigators</button>
+        </div>
+        <div class="grow">
+          <input id="gSearch" placeholder="Center the graph on someone by name" autocomplete="off">
+          <div class="gsuggest" id="gSuggest"></div>
+        </div>
+        <select id="gSaved" aria-label="Center the graph on a saved investigator" hidden></select>
+        <div class="seg" id="gEdges" title="Choose which kinds of connection are drawn. Click any line in the graph to see the evidence behind it.">
+          <button data-e="sim" aria-pressed="true">Shared topics</button>
+          <button data-e="grant" aria-pressed="true">Shared grants</button>
+          <button data-e="pub" aria-pressed="true">Co-authored</button>
+        </div>
+        <div class="seg" id="gLab" title="Keep only investigators on one side of the wet/dry axis. Wet and dry each include their leaning state.">
+          <button data-gl="-1" aria-pressed="true">All settings</button>
+          <button data-gl="1" aria-pressed="false">Wet</button>
+          <button data-gl="3" aria-pressed="false">Hybrid</button>
+          <button data-gl="2" aria-pressed="false">Dry</button>
+          <button data-gl="0" aria-pressed="false">Unclassified</button>
+        </div>
+        <select id="gSpec" aria-label="Filter physician network by specialty" hidden><option value="">All specialties</option></select>
+        <div class="seg" id="gDepth" title="Degrees of separation from the centered investigator">
+          <button data-d="1" aria-pressed="false">1st</button>
+          <button data-d="2" aria-pressed="true">2nd</button>
+          <button data-d="3" aria-pressed="false">3rd</button>
+        </div>
+        <button class="act ghost" id="gReset" style="padding:8px 14px">Reset view</button>
+        <button class="act ghost" id="gResetAll" style="padding:8px 14px">Reset all views</button>
+      </div>
+      <div class="gwrap">
+        <canvas id="gcanvas"></canvas>
+        <div class="gempty" id="gEmpty"><div>
+          <b>No investigator centered yet</b>
+          <p>Search for someone by name above and their network will be drawn around them. Or switch back to <b>Map</b> to browse the major institutions first.</p>
+        </div></div>
+        <nav class="gcrumb" id="gCrumb" aria-label="Map level"></nav>
+        <div class="gside" id="gSide"></div>
+        <div class="ghelp" id="gHelp"></div>
+        <!-- built by renderHelp(); contents track the current mode and depth -->
+      </div>
+    </section>
+
+    <!-- MY EXPERIENCE -->
+
+<!--@endregion m5362-->

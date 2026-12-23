@@ -1,0 +1,45 @@
+<!--@region m5177-->
+<dialog class="v94-doc" id="v94Doc" aria-labelledby="v94DocH">
+  <form method="dialog"><button class="v94-doc-x" aria-label="Close">&times;</button></form>
+  <div id="v94DocBody"></div>
+</dialog>
+
+<!--@endregion m5177-->
+<!--@region m5650-->
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="disc" role="dialog" aria-modal="true" aria-labelledby="discTitle" aria-hidden="true">
+  <div class="modal-in">
+    <div class="eyebrow">Before you read the numbers</div>
+    <h2 id="discTitle">Two things this atlas cannot tell you</h2>
+    <p class="lede">Both appear as clean figures on every screen here, and neither is as settled as it looks.</p>
+
+    <div class="dcard">
+      <div class="ic" id="discGlyph"></div>
+      <div>
+        <h3>The wet/dry setting is a prediction, not a record</h3>
+        <p>No one filled in a field saying whether a lab has a bench. The setting shown here is <em>predicted</em>, by a model that reads each record's paper titles, together with its profile, grant titles, departments and degrees. It learned what bench work and desk work sound like from investigators whose records a model read and labeled under a written rubric; no person has checked those labels yet.</p>
+        <p>It will be wrong in predictable ways. Hybrids are its weakest call. A computational group writing about genes and proteins can read wet; a bench lab with few titles on record can read dry; papers attached to the wrong person by a namesake mislead it. Records with no titles, no grants and too little profile text are marked unclassified rather than guessed at.</p>
+        <p>Treat a setting as a place to start looking, never as a finding. <em>Confirm with the lab before relying on it.</em> A profile page, a recent paper, or an email will settle in a minute what this page can only estimate.</p>
+        <div class="formula" id="discModel"></div>
+      </div>
+    </div>
+
+    <div class="dcard">
+      <div class="ic" style="font-family:var(--mono);font-size:14px;color:var(--ink3)">$</div>
+      <div>
+        <h3>NIH active funding is not a lab&rsquo;s budget</h3>
+        <p>The figure shown is <em>NIH money only</em>, <span id="discNihSrc">as recorded in the source data and not yet checked against NIH RePORTER; a total adds each person&rsquo;s figure, so an award shared by several PIs is counted once for each of them</span>. It leaves out NSF, DoD, DoE, VA and other federal agencies; foundation and charity awards; industry contracts and trial funding; philanthropy and endowed chairs; internal Emory support and startup packages; and anything held by a collaborator rather than the named investigator.</p>
+        <p>A low number, or none at all, therefore does not mean a lab is small or poorly funded. A well-resourced chemistry or engineering group may hold almost nothing from NIH. Sheets that carried no funding column read here as no figure rather than as zero, which is a further gap on top of that.</p>
+        <p>Use it to compare NIH activity. Do not read it as how much money a lab has.</p>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="act" id="discOk">I understand</button>
+    <span>reopen either note from the &#9432; beside any figure</span>
+  </div>
+</div>
+<!-- the department card: opened from a suggested unit, and the way onto the map -->
+
+<!--@endregion m5650-->
