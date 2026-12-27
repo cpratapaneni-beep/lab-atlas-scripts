@@ -1,0 +1,7 @@
+pypdf>=5.0
+requests>=2.34.2
+beautifulsoup4>=4.12
+lxml>=5.0
+openpyxl>=3.1.5
+zstandard>=0.23
+pytest>=8.0
