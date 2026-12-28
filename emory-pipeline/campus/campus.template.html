@@ -40,6 +40,13 @@ body.holo #stage{background:radial-gradient(circle at 50% 45%,#10294a,#050b17 75
 body.holo #stage header h1,body.holo #stage header p,body.holo #stage .tools{color:var(--ink)}
 .tools label{color:var(--ink)}
 body:not(.holo) #pullbox{display:none}
+body.plan #pullbox,body.plan header p,body.plan canvas{visibility:hidden}
+#plan{position:absolute;left:0;right:0;top:64px;bottom:56px;overflow:hidden;touch-action:none;cursor:grab}
+#plan[hidden]{display:none}
+#sheet{position:absolute;left:0;top:0;transform-origin:0 0}
+#sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.pin{position:absolute;transform:translate(-50%,-50%) scale(var(--unzoom,1));border:0;border-radius:5px;padding:2px 7px;background:#ffd166;color:#0d1f3c;font-size:12px;font-weight:700;white-space:nowrap}
+.pin[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #f2a900}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .find{padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -72,6 +79,7 @@ h3{font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:600}
 <main id="stage">
   <canvas id="map" role="img" aria-label="3D map of Emory research buildings. The list beside it has the same content."></canvas>
   <header><h1>Emory research buildings</h1><p>Drag to move, scroll to zoom, click a building to open it. Blue is research, green is hospital or clinic.</p></header>
+  <div id="plan" hidden><div id="sheet"></div></div>
   <div class="tools">
     <label id="pullbox">Pull floors apart <input id="pull" type="range" min="0" max="100" value="60"></label>
     <button id="reset" type="button">Back to map</button>
@@ -250,6 +258,60 @@ const roomsOn = (key, level) => {
   return [...count].sort((a, c) => a[0].localeCompare(c[0], undefined, {numeric: true}));
 };
 
+const planBox = document.getElementById("plan"), sheet = document.getElementById("sheet");
+const planFor = () => selected && floor !== null ? D.plans[selected]?.[floor] : null;
+const roomKey = r => r.toUpperCase().replace(/[^A-Z0-9]/g, "");
+let sheetAt = {x:0, y:0, k:1}, drawnPlan = null;
+
+function placeSheet(){
+  sheet.style.transform = `translate(${sheetAt.x}px,${sheetAt.y}px) scale(${sheetAt.k})`;
+  sheet.style.setProperty("--unzoom", 1 / sheetAt.k);
+}
+
+/* The real drawing replaces the 3D view for floors we have one for. */
+function showPlan(){
+  const plan = planFor();
+  document.body.classList.toggle("plan", !!plan);
+  planBox.hidden = !plan;
+  if (!plan){ drawnPlan = null; return; }
+  if (drawnPlan !== plan){
+    drawnPlan = plan;
+    const w = Math.min(planBox.clientWidth - 24, (planBox.clientHeight - 12) * plan.ratio);
+    sheet.style.width = w + "px"; sheet.style.height = w / plan.ratio + "px";
+    sheetAt = {x: (planBox.clientWidth - w) / 2, y: (planBox.clientHeight - w / plan.ratio) / 2, k: 1};
+    placeSheet();
+  }
+  sheet.textContent = "";
+  sheet.append(el("img", "", {src: plan.img, alt: "Floor plan of " + byKey[selected].label + ", " + floorName(floor), draggable: false}));
+  for (const [name, people] of roomsOn(selected, floor)){
+    const at = plan.rooms[roomKey(name)];
+    if (!at) continue;
+    const pin = el("button", name + (people > 1 ? " (" + people + ")" : ""), {type: "button", className: "pin"});
+    pin.style.left = at[0] + "%"; pin.style.top = at[1] + "%";
+    pin.setAttribute("aria-pressed", String(room === name));
+    pin.onpointerdown = e => e.stopPropagation();
+    pin.onclick = () => choose(selected, floor, name);
+    sheet.append(pin);
+  }
+}
+
+let drag = null;
+planBox.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; planBox.setPointerCapture(e.pointerId); });
+planBox.addEventListener("pointermove", e => {
+  if (!drag) return;
+  sheetAt.x += e.clientX - drag[0]; sheetAt.y += e.clientY - drag[1];
+  drag = [e.clientX, e.clientY]; placeSheet();
+});
+planBox.addEventListener("pointerup", () => drag = null);
+planBox.addEventListener("pointercancel", () => drag = null);
+planBox.addEventListener("wheel", e => {
+  e.preventDefault();
+  const box = planBox.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+  const k = Math.min(6, Math.max(0.7, sheetAt.k * Math.exp(-e.deltaY * 0.0015)));
+  sheetAt = {x: x - (x - sheetAt.x) * k / sheetAt.k, y: y - (y - sheetAt.y) * k / sheetAt.k, k};
+  placeSheet();
+}, {passive: false});
+
 function draw(){
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   const plain = {roof: v("--roof"), wall: v("--wall"), wall2: v("--wall2"), edge: v("--line")};
@@ -289,7 +351,7 @@ function draw(){
       }
       ctx.globalAlpha = 1;
       labels.forEach(args => tag(...args));
-      if (floor !== null && view.iso > 0.9) roomBlocks(shape, b, floorZ(floor) + FLOOR_M * 0.8);
+      if (floor !== null && view.iso > 0.9 && !planFor()) roomBlocks(shape, b, floorZ(floor) + FLOOR_M * 0.8);
     } else {
       prism(shape, 0, shape.h, holo, {key: b.key, floor: null});
     }
@@ -388,6 +450,7 @@ function personRow(l, showBuilding){
 
 function render(){
   list.textContent = "";
+  showPlan();
   const words = q.value.trim().toLowerCase();
   if (words){
     const hits = D.labs.filter(l => l.n.toLowerCase().includes(words));
@@ -428,7 +491,15 @@ function render(){
     b.floors.slice().reverse().forEach(f => option(f < 0 ? "G" + -f : String(f), f));
     list.append(bar);
     if (floor !== null) shown = everyone.filter(l => l.f === floor);
-    if (floor !== null && roomsOn(selected, floor).length)
+    const plan = planFor();
+    if (plan){
+      const note = el("p", "Drawing from a public ", {className: "note"});
+      note.append(el("a", "Pediatrics floor plan", {href: "https://pedsresearch.org/_files/HSRB_FloorPlans.pdf", target: "_blank", rel: "noopener"}));
+      note.append(", probably years old, so rooms may have changed. " + (plan.borrowed ? "It has no 4th floor drawing of its own: this is the 3rd floor layout with 4th floor room numbers. " : "") + "Scroll to zoom, drag to move.");
+      list.append(note);
+      const missing = roomsOn(selected, floor).filter(([name]) => !plan.rooms[roomKey(name)]).map(([name]) => name);
+      if (missing.length) list.append(el("p", "Not on the drawing: " + missing.join(", ") + ".", {className: "note"}));
+    } else if (floor !== null && roomsOn(selected, floor).length)
       list.append(el("p", "Blocks show room numbers in order. Their position and size are not the real layout.", {className: "note"}));
     if (room !== null) shown = shown.filter(l => l.r === room);
     if (!shown.length) list.append(el("p", "No one is placed on this floor yet.", {className: "note"}));

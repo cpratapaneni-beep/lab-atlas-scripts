@@ -7,6 +7,7 @@ Needs data/labs.json (collect_labs.py), data/footprints.json (fetch_footprints.p
 and data/osm_buildings.json (fetch_buildings.py).
 """
 import argparse
+import base64
 import json
 import math
 import pathlib
@@ -65,6 +66,24 @@ def roads():
     return sorted(out, key=lambda road: road["w"])
 
 
+def floor_plans():
+    """Drawings and room positions, if extract_plans.py has been run. Floor 4 has no own drawing."""
+    folder = HERE / "data" / "floorplans"
+    if not (folder / "rooms.json").exists():
+        return {}
+    rooms = json.loads((folder / "rooms.json").read_text(encoding="utf-8"))
+    plans = {}
+    for floor in (1, 2, 3, 4):
+        drawn = 3 if floor == 4 else floor
+        raw = (folder / f"hsrb1_{drawn}.png").read_bytes()
+        width, height = (int.from_bytes(raw[i:i + 4], "big") for i in (16, 20))
+        at = {(f"{name[0]}{floor}{name[2:]}" if floor == 4 else name): [round(x / width * 100, 2), round(y / height * 100, 2)]
+              for name, (x, y) in rooms[str(drawn)].items()}
+        plans[str(floor)] = {"img": "data:image/png;base64," + base64.b64encode(raw).decode(), "ratio": round(width / height, 4),
+                             "rooms": at, "borrowed": drawn != floor}
+    return {"hsrb1": plans}
+
+
 def campus_data():
     found = json.loads((HERE / "data" / "labs.json").read_text(encoding="utf-8"))
     footprints = json.loads((HERE / "data" / "footprints.json").read_text(encoding="utf-8"))
@@ -93,7 +112,7 @@ def campus_data():
     taken = {shape["id"] for shape in shapes}
     return {"atlas": ATLAS_NAME, "checked": found["checked"], "since": found["since"],
             "placed": found["people_placed"], "total": found["people_in_atlas"],
-            "buildings": buildings, "roads": roads(), "labs": labs, "shapes": shapes + context_shapes(taken)}
+            "plans": floor_plans(), "buildings": buildings, "roads": roads(), "labs": labs, "shapes": shapes + context_shapes(taken)}
 
 
 def sub(text, old, new, label):
