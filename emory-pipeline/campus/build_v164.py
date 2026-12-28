@@ -17,7 +17,8 @@ HERE = pathlib.Path(__file__).parent
 ATLAS_NAME = "Emory_Lab_Atlas_v164_full.html"
 LAT0, LON0 = 33.7955, -84.3215
 CONTEXT_METRES = 700
-# Published floor counts: HSRB II has six floors above two lower levels.
+# Published floor counts: HSRB II has six floors above two lower levels. Other buildings use
+# OpenStreetMap, or the highest floor in people's room numbers, and are marked as a guess.
 FLOORS = {"hsrb2": [-2, -1, 1, 2, 3, 4, 5, 6]}
 GUESSED_FLOORS = 4
 
@@ -86,8 +87,8 @@ def campus_data():
                           "floors": floors, "guess": guess, "square": shape["square"], "far": far,
                           "at": [round(sum(p[i] for p in shape["points"]) / len(shape["points"]), 6) for i in (0, 1)]})
         shapes.append({"id": shape.get("way", key), "h": len([f for f in floors if f > 0]) * 4.0, "p": points})
-    # Rooms and raw address text stay out of the page: floors only.
-    labs = [{"id": e["id"], "n": e["name"], "b": e["building"], "f": e["floor"],
+    # Raw address text stays out of the page: floor and room number only.
+    labs = [{"id": e["id"], "n": e["name"], "b": e["building"], "f": e["floor"], "r": e.get("room", ""),
              "y": e["date"][:4], "s": e["source"], "d": e["from"]} for e in found["labs"]]
     taken = {shape["id"] for shape in shapes}
     return {"atlas": ATLAS_NAME, "checked": found["checked"], "since": found["since"],

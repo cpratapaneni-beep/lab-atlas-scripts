@@ -94,7 +94,7 @@ const FLOOR_M = 4.3;
 const peopleIn = key => D.labs.filter(l => l.b === key);
 const byKey = Object.fromEntries(D.buildings.map(b => [b.key, b]));
 const labShapes = new Map(D.buildings.map(b => [b.way, b]));
-let selected = null, floor = null, faces = [], size = {w:0, h:0, dpr:1};
+let selected = null, floor = null, room = null, faces = [], size = {w:0, h:0, dpr:1};
 const FLAT = Math.PI / 2, HOLO = {yaw: -0.45, pitch: 0.72};
 const home = {x:0, y:0, yaw:0, pitch:FLAT, zoom:1, z:0, iso:0};
 let view = {...home}, anim = null, touched = false;
@@ -195,6 +195,61 @@ function drawRoads(){
   }
 }
 
+function inside(x, y, pts){
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+/* Spots inside the outline, ordered along the building's long side. A diagram, not a floor plan. */
+function slots(shape, count){
+  let angle = 0, longest = 0;
+  shape.p.forEach((a, i) => {
+    const b = shape.p[(i + 1) % shape.p.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d > longest){ longest = d; angle = Math.atan2(b[1] - a[1], b[0] - a[0]); }
+  });
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const turned = shape.p.map(([x, y]) => [x * c + y * s, -x * s + y * c]);
+  const xs = turned.map(p => p[0]), ys = turned.map(p => p[1]);
+  for (let w = 14; w > 2; w *= 0.9){
+    const h = w * 0.6, found = [];
+    for (let u = Math.min(...xs) + w / 2; u < Math.max(...xs); u += w * 1.12){
+      for (let v = Math.min(...ys) + h / 2; v < Math.max(...ys); v += h * 1.25){
+        const corners = [[u - w / 2, v - h / 2], [u + w / 2, v - h / 2], [u + w / 2, v + h / 2], [u - w / 2, v + h / 2]];
+        if (corners.every(p => inside(p[0], p[1], turned)))
+          found.push(corners.map(([a, b]) => [a * c - b * s, a * s + b * c]));
+      }
+    }
+    if (found.length >= count) return found.slice(0, count);
+  }
+  return [];
+}
+
+function roomBlocks(shape, b, z){
+  const rooms = roomsOn(b.key, floor);
+  slots(shape, rooms.length).forEach((corners, i) => {
+    const [name, people] = rooms[i], points = corners.map(p => project(p[0], p[1], z)), on = name === room;
+    const path = polygon(points, on ? "#ffd166" : "#dff4ff", "#0d1f3c");
+    const hit = {path, key: b.key, floor, room: name};
+    faces.push(hit);
+    const x = points.reduce((t, p) => t + p[0], 0) / 4, y = points.reduce((t, p) => t + p[1], 0) / 4;
+    const wide = Math.max(...points.map(p => p[0])) - Math.min(...points.map(p => p[0]));
+    ctx.fillStyle = "#0d1f3c";
+    ctx.font = "600 " + Math.max(8, Math.min(12, wide / 4)) + "px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (wide > 22) ctx.fillText(name + (people > 1 ? " (" + people + ")" : ""), x, y);
+  });
+}
+
+const roomsOn = (key, level) => {
+  const count = new Map();
+  for (const l of peopleIn(key)) if (l.f === level && l.r) count.set(l.r, (count.get(l.r) || 0) + 1);
+  return [...count].sort((a, c) => a[0].localeCompare(c[0], undefined, {numeric: true}));
+};
+
 function draw(){
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   const plain = {roof: v("--roof"), wall: v("--wall"), wall2: v("--wall2"), edge: v("--line")};
@@ -234,6 +289,7 @@ function draw(){
       }
       ctx.globalAlpha = 1;
       labels.forEach(args => tag(...args));
+      if (floor !== null && view.iso > 0.9) roomBlocks(shape, b, floorZ(floor) + FLOOR_M * 0.8);
     } else {
       prism(shape, 0, shape.h, holo, {key: b.key, floor: null});
     }
@@ -282,8 +338,14 @@ function flyTo(target){
   anim = requestAnimationFrame(step);
 }
 
-function choose(key, level){
+function choose(key, level, pickedRoom){
   const changed = key !== selected;
+  if (pickedRoom !== undefined && !changed && level === floor){
+    room = room === pickedRoom ? null : pickedRoom;
+    render(); draw();
+    return;
+  }
+  room = null;
   const next = level === undefined ? null : level;
   /* picking the floor already shown brings the whole stack back */
   floor = !changed && next !== null && next === floor ? null : next;
@@ -316,6 +378,7 @@ function personRow(l, showBuilding){
   const where = [];
   if (showBuilding) where.push(byKey[l.b].short);
   if (byKey[l.b].floors) where.push(l.f === null ? "floor not known" : floorName(l.f).toLowerCase());
+  if (l.r) where.push("room or suite " + l.r);
   info.append((where.length ? where.join(", ") + ". " : "") + (l.d === "paper" ? "Address on a " : l.d === "directory" ? "Office in the " : "Named on their "));
   info.append(el("a", l.d === "paper" ? l.y + " paper" : l.d === "directory" ? "Emory directory" : "profile page", {href: l.s, target: "_blank", rel: "noopener"}));
   row.append(info);
@@ -364,6 +427,9 @@ function render(){
     b.floors.slice().reverse().forEach(f => option(f < 0 ? "G" + -f : String(f), f));
     list.append(bar);
     if (floor !== null) shown = everyone.filter(l => l.f === floor);
+    if (floor !== null && roomsOn(selected, floor).length)
+      list.append(el("p", "Blocks show room numbers in order. Their position and size are not the real layout.", {className: "note"}));
+    if (room !== null) shown = shown.filter(l => l.r === room);
     if (!shown.length) list.append(el("p", "No one is placed on this floor yet.", {className: "note"}));
   }
   shown.slice().sort((a, c) => (c.f === null ? -99 : c.f) - (a.f === null ? -99 : a.f) || a.n.localeCompare(c.n))
@@ -421,7 +487,7 @@ canvas.addEventListener("pointerup", e => {
   for (let i = faces.length - 1; i >= 0; i--){
     if (ctx.isPointInPath(faces[i].path, x, y)){
       q.value = "";
-      choose(faces[i].key, faces[i].floor);
+      choose(faces[i].key, faces[i].floor, faces[i].room);
       return;
     }
   }
@@ -435,7 +501,7 @@ canvas.addEventListener("wheel", e => {
 }, {passive: false});
 pull.addEventListener("input", () => { if (floor !== null) view.z = floorZ(floor); draw(); });
 q.addEventListener("input", render);
-document.getElementById("reset").onclick = () => { q.value = ""; selected = null; floor = null; render(); flyTo({...home}); };
+document.getElementById("reset").onclick = () => { q.value = ""; selected = null; floor = null; room = null; render(); flyTo({...home}); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 new ResizeObserver(resize).observe(canvas);
 render();

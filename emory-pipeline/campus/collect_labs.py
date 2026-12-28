@@ -7,7 +7,7 @@
 
 Writes data/labs.json. A paper author is linked only when the full first and last name
 match exactly one Atlas person; a directory record only when the email or the name does.
-Rooms stay out of the page; only the floor is kept.
+A room or suite number is kept when the address states one for that single building.
 """
 import argparse
 import collections
@@ -84,20 +84,38 @@ def floor_in(building, text):
     return floor if 1 <= floor <= MAX_FLOOR else None
 
 
+# Animal and high-containment space is not mapped room by room.
+NO_ROOMS = {"primate"}
+
+
+def room_in(building, text):
+    """The room or suite number as written, such as S440 or 5001."""
+    if building in NO_ROOMS:
+        return ""
+    if building == "hsrb2":
+        tower = re.search(r"\b([NSG])[- ]?(\d{3})[A-Z]?\b(?! ?Haygood)", text)
+        if tower:
+            return tower.group(1) + tower.group(2)
+    found = re.search(r"\b(?:Suite|Ste\.?|Room|Rm\.?)\s*#?\s*([A-Z]?-?\d{3,4}[A-Z]?)\b", text, re.I)
+    return found.group(1).upper() if found else ""
+
+
 class Places:
     def __init__(self, people):
         self.people = people
         self.seen = {}
 
-    def add(self, person_id, building, floor, date, source, kind, ref):
+    def add(self, person_id, building, floor, date, source, kind, ref, room=""):
         slot = self.seen.get((person_id, building))
         if slot is None:
             slot = self.seen[(person_id, building)] = {
                 "id": person_id, "name": self.people[person_id]["n"], "building": building,
-                "floor": None, "floors": collections.Counter(), "date": "", "source": "",
+                "floor": None, "floors": collections.Counter(), "rooms": collections.Counter(), "date": "", "source": "",
                 "from": "", "papers": set()}
         if floor is not None:
             slot["floors"][floor] += 1
+            if room:
+                slot["rooms"][(floor, room)] += 1
         if kind == "paper":
             slot["papers"].add(ref)
         # Directory and profile pages describe today; they outrank any paper. Newest paper otherwise.
@@ -110,6 +128,8 @@ class Places:
         for slot in self.seen.values():
             floors = slot.pop("floors")
             slot["floor"] = floors.most_common(1)[0][0] if floors else None
+            rooms = slot.pop("rooms")
+            slot["room"] = next((room for (floor, room), _ in rooms.most_common() if floor == slot["floor"]), "")
             slot["papers"] = len(slot["papers"])
             out.append(slot)
         return sorted(out, key=lambda row: (row["building"], row["name"]))
@@ -129,7 +149,8 @@ def from_papers(places, index):
             for building in matched:
                 # With several addresses in one line, a room cannot be tied to a building.
                 floor = floor_in(building, text) if len(matched) == 1 else None
-                places.add(ids[0], building, floor, date, link, "paper", article)
+                room = room_in(building, text) if len(matched) == 1 else ""
+                places.add(ids[0], building, floor, date, link, "paper", article, room)
 
 
 def directory_users(archives):
@@ -161,7 +182,8 @@ def from_directory(places, index, emails, archives):
             matched = [key for key, rule in RULES if rule.search(text)]
             for building in matched:
                 floor = floor_in(building, text) if len(matched) == 1 else None
-                places.add(ids[0], building, floor, today, link, "directory", None)
+                room = room_in(building, text) if len(matched) == 1 else ""
+                places.add(ids[0], building, floor, today, link, "directory", None, room)
 
 
 def from_profiles(places):
@@ -171,7 +193,8 @@ def from_profiles(places):
         return
     today = datetime.date.today().isoformat()
     for row in json.loads(saved.read_text(encoding="utf-8")):
-        places.add(row["id"], row["building"], row["floor"], today, row["source"], "profile", None)
+        room = room_in(row["building"], row.get("line", "")) if row["floor"] is not None else ""
+        places.add(row["id"], row["building"], row["floor"], today, row["source"], "profile", None, room)
 
 
 def main():
