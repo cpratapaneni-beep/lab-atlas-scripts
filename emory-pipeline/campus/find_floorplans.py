@@ -3,7 +3,7 @@
     python find_floorplans.py --cache <saved page folders>
 
 Three places, no logins: links inside pages already saved by earlier scrapers, each site's
-sitemap, and links on the sitemap pages whose address sounds relevant (space, safety,
+sitemap, and pages reached from the home page or sitemap (up to 200 a site) (space, safety,
 facilities, maps, moving in). One request a second per site, following robots.txt.
 Writes data/floorplan_candidates.csv for a person to check.
 """
@@ -11,13 +11,14 @@ import argparse
 import concurrent.futures
 import csv
 import gzip
+import http.client
 import json
 import pathlib
 import re
 import time
 import urllib.request
 import urllib.robotparser
-from urllib.parse import urljoin, urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 HERE = pathlib.Path(__file__).parent
 AGENT = "LabAtlas"
@@ -31,7 +32,7 @@ WANTED = re.compile(r"floor[-_ %20]?plan|floorplan|floor[-_ %20]?map|evacuation|
                     r"wayfinding|seating[-_ %20]?chart|move[-_ %20]?in", re.I)
 FILE = re.compile(r"\.(pdf|png|jpe?g|svg|pptx?)($|\?)", re.I)
 RELEVANT_PAGE = re.compile(r"space|safety|facilit|floor|map|direction|visit|move|building|location|onboard|new-", re.I)
-LINK = re.compile(r"""href\s*=\s*["']([^"'#]+)["'][^>]*>(.{0,120}?)</a>""", re.I | re.S)
+LINK = re.compile(r"""href\s*=\s*["']([^"'#]+)["'][^>]*>(.{0,600}?)</a>""", re.I | re.S)
 
 
 def links(html, base):
@@ -56,7 +57,7 @@ class Site:
             return ""
         time.sleep(1.0)
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+            request = urllib.request.Request(quote(url, safe=":/?&=%+,;@()!~*'-._$"), headers={"User-Agent": AGENT})
             with urllib.request.urlopen(request, timeout=20) as response:
                 if not re.search("html|xml|text", response.headers.get("content-type", "")):
                     return ""
@@ -64,8 +65,12 @@ class Site:
         except OSError as error:
             self.refused += getattr(error, "code", 0) in (403, 429)
             return ""
-        except ValueError:
+        except (ValueError, http.client.HTTPException):
             return ""
+
+
+def same_site(url, host):
+    return urlparse(url).netloc.removeprefix("www.") == host.removeprefix("www.")
 
 
 def crawl(host):
@@ -79,13 +84,25 @@ def crawl(host):
                 queue.append(url)
             elif interesting(url, ""):
                 found.append((url, "", "sitemap of " + host))
-            elif urlparse(url).netloc == host and RELEVANT_PAGE.search(urlparse(url).path):
+            elif same_site(url, host) and RELEVANT_PAGE.search(urlparse(url).path):
                 pages.append(url)
-    for page in [f"https://{host}/", *pages[:250]]:
+    # Sitemaps are often missing or wrong, so also follow relevant links from page to page.
+    queue, seen = [f"https://{host}/", *pages], set()
+    while queue and len(seen) < 200:
+        page = queue.pop(0)
+        if page in seen:
+            continue
+        seen.add(page)
         for url, text in links(site.get(page), page):
             if interesting(url, text):
                 found.append((url, text, page))
-    print(host, "pages", len(pages[:250]), "candidates", len(found), "refused", site.refused, flush=True)
+            elif same_site(url, host) and not FILE.search(url):
+                # Every page on the site is read, the relevant-sounding ones first.
+                if RELEVANT_PAGE.search(urlparse(url).path) or RELEVANT_PAGE.search(text):
+                    queue.insert(0, url)
+                else:
+                    queue.append(url)
+    print(host, "pages", len(seen), "candidates", len(found), "refused", site.refused, flush=True)
     return found
 
 
