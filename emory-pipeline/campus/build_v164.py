@@ -108,7 +108,7 @@ def campus_data():
         shapes.append({"id": shape.get("way", key), "h": len([f for f in floors if f > 0]) * 4.0, "p": points})
     # Raw address text stays out of the page: floor and room number only.
     labs = [{"id": e["id"], "n": e["name"], "b": e["building"], "f": e["floor"], "r": e.get("room", ""),
-             "y": e["date"][:4], "s": e["source"], "d": e["from"]} for e in found["labs"]]
+             "y": e["date"][:4], "s": e["source"], "d": e["from"], "w": e.get("role", "")} for e in found["labs"]]
     taken = {shape["id"] for shape in shapes}
     return {"atlas": ATLAS_NAME, "checked": found["checked"], "since": found["since"],
             "placed": found["people_placed"], "total": found["people_in_atlas"],

@@ -1,11 +1,15 @@
-"""Place Atlas people in campus buildings from two sources that each keep a link to check.
+"""Place Atlas people in campus buildings from sources that each keep a link to check.
 
 1. Addresses on their own papers since 2023 (run scan_affiliations.py first).
 2. Office addresses in saved School of Medicine directory records (optional).
 
     python collect_labs.py --page <Atlas page.html> [--directory som_api_cache_0*.zip]
 
-Writes data/labs.json. A paper author is linked only when the full first and last name
+3. If their scrapers have been run: OpenAlex author addresses (scrape_openalex.py), the
+   provider registry (scrape_npi.py) and saved clinician pages (scan_clinician_pages.py).
+
+Writes data/labs.json, with each person's title and department as the reason they are there.
+A paper author is linked only when the full first and last name
 match exactly one Atlas person; a directory record only when the email or the name does.
 A room or suite number is kept when the address states one for that single building.
 """
@@ -39,6 +43,20 @@ def atlas_people(page_path):
     if found is None:
         raise SystemExit("atlasdata block not found")
     return json.loads(found.group(1))["pis"]
+
+
+def atlas_roles(page_path, people):
+    """Title, departments and number of NIH grants, as the Atlas already records them."""
+    page = pathlib.Path(page_path).read_text(encoding="utf-8")
+    departments = json.loads(re.search(r'<script[^>]*id="atlasdata"[^>]*>(.*?)</script>', page, re.S).group(1))["depts"]
+    roles = []
+    for person in people:
+        parts = [person.get("ttl") or person.get("designation") or ""]
+        parts.append(", ".join(departments[i]["n"] for i in person.get("d") or []))
+        grants = len(person.get("gx") or [])
+        parts.append(f"{grants} NIH grant{'s' * (grants > 1)}" if grants else "")
+        roles.append(". ".join(x for x in parts if x))
+    return roles
 
 
 def name_key(first, last):
@@ -119,7 +137,7 @@ class Places:
         if kind == "paper":
             slot["papers"].add(ref)
         # Directory and profile pages describe today; they outrank any paper. Newest paper otherwise.
-        rank = {"": 0, "paper": 1, "profile": 2, "directory": 3}
+        rank = {"": 0, "paper": 1, "registry": 2, "clinic": 3, "profile": 4, "directory": 5}
         if rank[kind] > rank[slot["from"]] or (kind == slot["from"] and date >= slot["date"]):
             slot.update(date=date, source=source, **{"from": kind})
 
@@ -136,7 +154,13 @@ class Places:
 
 
 def from_papers(places, index):
-    cache = HERE / "data" / "cache" / "affiliations.jsonl.gz"
+    folder = HERE / "data" / "cache"
+    for cache in (folder / "affiliations.jsonl.gz", folder / "openalex_affiliations.jsonl.gz"):
+        if cache.exists():
+            from_cache(places, index, cache)
+
+
+def from_cache(places, index, cache):
     with gzip.open(cache, "rt", encoding="utf-8") as lines:
         for line in lines:
             source, article, date, first, last, text = json.loads(line)
@@ -145,7 +169,7 @@ def from_papers(places, index):
             ids = index.get(key, []) if key else []
             if not matched or len(ids) != 1:
                 continue
-            link = "https://europepmc.org/article/%s/%s" % (source, article)
+            link = article if source == "openalex" else "https://europepmc.org/article/%s/%s" % (source, article)
             for building in matched:
                 # With several addresses in one line, a room cannot be tied to a building.
                 floor = floor_in(building, text) if len(matched) == 1 else None
@@ -197,6 +221,15 @@ def from_profiles(places):
         places.add(row["id"], row["building"], row["floor"], today, row["source"], "profile", None, room)
 
 
+def from_scrape(places, name, kind):
+    """Rows written by scrape_npi.py or scan_clinician_pages.py."""
+    saved = HERE / "data" / name
+    if not saved.exists():
+        return
+    for row in json.loads(saved.read_text(encoding="utf-8")):
+        places.add(row["id"], row["building"], row["floor"], row["date"], row["source"], kind, None, row["room"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--page", required=True)
@@ -206,9 +239,14 @@ def main():
     places = Places(people)
     index = name_index(people)
     from_papers(places, index)
+    from_scrape(places, "npi_places.json", "registry")
+    from_scrape(places, "ehc_places.json", "clinic")
     from_profiles(places)
     from_directory(places, index, email_index(people), args.directory)
     labs = places.rows()
+    roles = atlas_roles(args.page, people)
+    for row in labs:
+        row["role"] = roles[row["id"]]
     placed = {row["id"] for row in labs}
     out = {"checked": datetime.date.today().isoformat(), "since": SINCE, "labs": labs,
            "people_in_atlas": len(people), "people_placed": len(placed)}
