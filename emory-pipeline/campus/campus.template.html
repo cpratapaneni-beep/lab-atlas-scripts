@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emory research buildings | Lab Atlas</title>
+<style>
+:root{
+  --ground:#e7ecef; --panel:#fbfcfd; --ink:#0d1f3c; --soft:#56657c; --line:#ccd5de;
+  --blue:#1f4aa8; --gold:#f2a900; --roof:#d8dfe6; --wall:#b9c4cf; --wall2:#a8b4c1;
+  --road:#ffffff; --path:#cfd8e0;
+  --lab-roof:#5b83d6; --lab-wall:#2f5cbd; --lab-wall2:#244a9c; --gold-wall:#c98c00; --gold-wall2:#a87500;
+  --clinic-roof:#7fa3a8; --clinic-wall:#4f7f86; --clinic-wall2:#3f6b72;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ground:#0f1726; --panel:#172134; --ink:#e8eef8; --soft:#9dadc6; --line:#2c3a54;
+    --blue:#8fb0ff; --roof:#27344a; --wall:#1e2a3f; --wall2:#19233a; --road:#3a4760; --path:#25324a;
+    --lab-roof:#5a7fd0; --lab-wall:#3b5ea9; --lab-wall2:#2f4c8a;
+    --clinic-roof:#54808a; --clinic-wall:#3a636c; --clinic-wall2:#2f525a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--ground);display:grid;grid-template-columns:1fr 360px;overflow:hidden}
+#stage{position:relative;min-width:0;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;left:20px;top:16px;pointer-events:none;max-width:70%}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--soft)}
+.tools{position:absolute;left:20px;bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;right:20px}
+.tools label{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:6px}
+.tools .credit{margin-left:auto;color:var(--soft);font-size:12px}
+.tools a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.tools button{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:6px}
+body.holo #stage{background:radial-gradient(circle at 50% 45%,#10294a,#050b17 75%);--ink:#e8f6ff;--soft:#9cc4e0;--panel:#10233f;--line:#24476e}
+body.holo #stage header h1,body.holo #stage header p,body.holo #stage .tools{color:var(--ink)}
+.tools label{color:var(--ink)}
+body:not(.holo) #pullbox{display:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.find{padding:14px 16px;border-bottom:1px solid var(--line)}
+.find input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--ground)}
+#list{overflow:auto;padding:8px 16px 24px;flex:1}
+h2{font-size:19px;line-height:1.2;margin:10px 0 2px}
+.note{color:var(--soft);font-size:13px;margin:2px 0 10px}
+h3{font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:600}
+.back{background:none;border:0;padding:6px 0;color:var(--blue)}
+.row{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0}
+.row span:last-child{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.maps{display:inline-block;color:var(--blue);margin-bottom:4px}
+.floors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.floors button{border:1px solid var(--line);background:none;border-radius:6px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.floors button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0d1f3c}
+.person{padding:9px 0;border-bottom:1px solid var(--line)}
+.person a{color:var(--blue);font-weight:600;text-decoration:none}
+.person a:hover{text-decoration:underline}
+.person div{font-size:13px;color:var(--soft)}
+.person div a{font-weight:400}
+@media (max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:55% 45%}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  h1{font-size:21px} header{left:14px;top:10px} header p{display:none}
+  .tools{left:10px;bottom:8px;right:10px} .tools .credit{width:100%;margin:0}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="map" role="img" aria-label="3D map of Emory research buildings. The list beside it has the same content."></canvas>
+  <header><h1>Emory research buildings</h1><p>Drag to move, scroll to zoom, click a building to open it. Blue is research, green is hospital or clinic.</p></header>
+  <div class="tools">
+    <label id="pullbox">Pull floors apart <input id="pull" type="range" min="0" max="100" value="60"></label>
+    <button id="reset" type="button">Back to map</button>
+    <span class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Heights are approximate.</span>
+  </div>
+</main>
+<aside>
+  <div class="find"><input id="q" type="search" placeholder="Find a person" aria-label="Find a person"></div>
+  <div id="list" aria-live="polite"></div>
+</aside>
+<script id="campusdata" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("campusdata").textContent);
+const canvas = document.getElementById("map"), ctx = canvas.getContext("2d");
+const list = document.getElementById("list"), pull = document.getElementById("pull"), q = document.getElementById("q");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FLOOR_M = 4.3;
+
+const peopleIn = key => D.labs.filter(l => l.b === key);
+const byKey = Object.fromEntries(D.buildings.map(b => [b.key, b]));
+const labShapes = new Map(D.buildings.map(b => [b.way, b]));
+let selected = null, floor = null, faces = [], size = {w:0, h:0, dpr:1};
+const FLAT = Math.PI / 2, HOLO = {yaw: -0.45, pitch: 0.72};
+const home = {x:0, y:0, yaw:0, pitch:FLAT, zoom:1, z:0, iso:0};
+let view = {...home}, anim = null, touched = false;
+
+function footprint(shape){
+  const pts = shape.p.slice();
+  let area = 0;
+  for (let i = 0; i < pts.length; i++){
+    const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+    area += ax * by - bx * ay;
+  }
+  if (area < 0) pts.reverse();
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  return {...shape, p: pts, cx, cy};
+}
+const shapes = D.shapes.map(footprint);
+const centre = b => shapes.find(s => s.id === b.way);
+
+/* Centre the whole-campus view on the blue buildings, whatever the screen shape. */
+function fitHome(){
+  const c = Math.cos(home.yaw), s = Math.sin(home.yaw), pts = D.buildings.filter(b => !b.far && b.kind === "research").map(b => centre(b));
+  const xs = pts.map(p => p.cx * c - p.cy * s), ys = pts.map(p => p.cx * s + p.cy * c);
+  const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const wide = Math.max(...xs) - Math.min(...xs) + 230;
+  const tall = (Math.max(...ys) - Math.min(...ys)) * Math.sin(home.pitch) + 260;
+  home.x = mx * c + my * s;
+  home.y = -mx * s + my * c;
+  home.zoom = Math.min(size.w / wide, size.h / tall) / (Math.min(size.w, size.h * 1.4) / 950);
+}
+
+function scale(){ return Math.min(size.w, size.h * 1.4) / 950 * view.zoom; }
+function project(x, y, z){
+  const c = Math.cos(view.yaw), s = Math.sin(view.yaw), dx = x - view.x, dy = y - view.y;
+  const rx = dx * c - dy * s, ry = dx * s + dy * c, k = scale();
+  return [size.w / 2 + rx * k, size.h / 2 - (ry * Math.sin(view.pitch) + (z - view.z) * Math.cos(view.pitch)) * k];
+}
+const depth = (x, y) => (x - view.x) * Math.sin(view.yaw) + (y - view.y) * Math.cos(view.yaw);
+
+function polygon(points, fill, stroke){
+  const path = new Path2D();
+  points.forEach((p, i) => i ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1]));
+  path.closePath();
+  ctx.fillStyle = fill; ctx.fill(path);
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 0.6; ctx.stroke(path); }
+  return path;
+}
+
+/* One extruded slab: the walls that face the viewer, far to near, then the roof. */
+function prism(shape, z0, z1, colors, hit){
+  const c = Math.cos(view.yaw), s = Math.sin(view.yaw), walls = [];
+  for (let i = 0; i < shape.p.length; i++){
+    const a = shape.p[i], b = shape.p[(i + 1) % shape.p.length];
+    const nx = b[1] - a[1], ny = a[0] - b[0];
+    if (nx * s + ny * c >= 0) continue;
+    const turned = nx * c - ny * s;
+    walls.push({a, b, d: depth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), shade: turned > 0});
+  }
+  walls.sort((m, n) => n.d - m.d);
+  for (const w of walls){
+    const path = polygon([project(w.a[0], w.a[1], z0), project(w.b[0], w.b[1], z0), project(w.b[0], w.b[1], z1), project(w.a[0], w.a[1], z1)], w.shade ? colors.wall2 : colors.wall, colors.edge);
+    if (hit) faces.push({path, ...hit});
+  }
+  const top = polygon(shape.p.map(p => project(p[0], p[1], z1)), colors.roof, colors.edge);
+  if (hit) faces.push({path: top, ...hit});
+}
+
+/* Streets and paths under the flat map, with each street named once. */
+function drawRoads(){
+  const css = getComputedStyle(document.documentElement);
+  const named = new Map();
+  ctx.lineCap = ctx.lineJoin = "round";
+  for (const road of D.roads){
+    const pts = road.p.map(p => project(p[0], p[1], 0));
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.strokeStyle = css.getPropertyValue(road.w > 4 ? "--road" : "--path").trim();
+    ctx.lineWidth = Math.max(0.8, road.w * scale());
+    ctx.stroke();
+    if (!road.n) continue;
+    for (let i = 1; i < pts.length; i++){
+      const length = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const mid = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2];
+      const inside = mid[0] > 60 && mid[0] < size.w - 60 && mid[1] > 70 && mid[1] < size.h - 50;
+      if (inside && length > (named.get(road.n)?.length || 70))
+        named.set(road.n, {length, mid, angle: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])});
+    }
+  }
+  ctx.font = "11px 'Segoe UI', system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = css.getPropertyValue("--soft").trim();
+  for (const [name, at] of named){
+    ctx.save();
+    ctx.translate(...at.mid);
+    ctx.rotate(Math.abs(at.angle) > Math.PI / 2 ? at.angle + Math.PI : at.angle);
+    ctx.fillText(name, 0, 0);
+    ctx.restore();
+  }
+}
+
+function draw(){
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  const plain = {roof: v("--roof"), wall: v("--wall"), wall2: v("--wall2"), edge: v("--line")};
+  let lab = {roof: v("--lab-roof"), wall: v("--lab-wall"), wall2: v("--lab-wall2"), edge: v("--ground")};
+  const clinic = {roof: v("--clinic-roof"), wall: v("--clinic-wall"), wall2: v("--clinic-wall2"), edge: v("--ground")};
+  const tone = b => b.kind === "clinic" ? clinic : lab;
+  const gold = {roof: v("--gold"), wall: v("--gold-wall"), wall2: v("--gold-wall2"), edge: v("--ground")};
+  const holo = {roof: "rgba(70,190,255,.20)", wall: "rgba(70,190,255,.34)", wall2: "rgba(70,190,255,.26)", edge: "#7fe0ff"};
+  const chosen = {roof: "rgba(242,169,0,.55)", wall: "rgba(242,169,0,.6)", wall2: "rgba(242,169,0,.45)", edge: "#ffd166"};
+  ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+  ctx.clearRect(0, 0, size.w, size.h);
+  faces = [];
+  if (!selected) drawRoads();
+  const ordered = shapes.slice().sort((a, b) => depth(b.cx, b.cy) - depth(a.cx, a.cy));
+  for (const shape of ordered){
+    const b = labShapes.get(shape.id);
+    if (b && selected === b.key) continue;
+    ctx.globalAlpha = selected ? 0.1 * (1 - view.iso) : 1;
+    prism(shape, 0, shape.h, b ? tone(b) : plain, b ? {key: b.key, floor: null} : null);
+  }
+  ctx.globalAlpha = 1;
+  document.body.classList.toggle("holo", !!selected);
+  if (selected){
+    const b = byKey[selected], shape = centre(b);
+    if (b.floors){
+      const gap = pull.value / 100 * 11, labels = [];
+      for (const level of b.floors){
+        const z = floorZ(level);
+        const alpha = level === floor ? 1 : 1 - view.iso;
+        if (alpha < 0.02) continue;
+        ctx.globalAlpha = alpha;
+        prism(shape, z, z + FLOOR_M * 0.8, level === floor ? chosen : holo, {key: b.key, floor: level});
+        const left = Math.min(...shape.p.map(p => project(p[0], p[1], z)[0]));
+        const at = [Math.max(50, left - 46), project(shape.cx, shape.cy, z)[1]];
+        const n = peopleIn(b.key).filter(l => l.f === level).length;
+        if (level === floor || (pull.value > 25 && view.iso < 0.5)) labels.push([at[0], at[1], floorName(level) + (n ? "  " + n : ""), level === floor, {key: b.key, floor: level}]);
+      }
+      ctx.globalAlpha = 1;
+      labels.forEach(args => tag(...args));
+    } else {
+      prism(shape, 0, shape.h, holo, {key: b.key, floor: null});
+    }
+  }
+  const placed = [];
+  for (const b of D.buildings){
+    if (selected && selected !== b.key) continue;
+    if (!selected && view.zoom < home.zoom * 1.6 && (b.far || b.kind === "clinic")) continue;
+    const shape = centre(b), at = project(shape.cx, shape.cy, shape.h);
+    const above = selected && b.floors ? project(shape.cx, shape.cy, floorZ(floor === null ? b.floors[b.floors.length - 1] : floor) + 6) : at;
+    let y = above[1] - 16;
+    while (placed.some(p => Math.abs(p[0] - at[0]) < 110 && Math.abs(p[1] - y) < 22)) y -= 22;
+    placed.push([at[0], y]);
+    tag(at[0], y, b.short + "  " + peopleIn(b.key).length, false, {key: b.key, floor: null});
+  }
+}
+
+function tag(x, y, text, strong, hit){
+  const css = getComputedStyle(document.documentElement);
+  ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = css.getPropertyValue(strong ? "--gold" : "--panel").trim();
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 10, w, 20, 5); ctx.fill();
+  ctx.fillStyle = strong ? "#0d1f3c" : css.getPropertyValue("--ink").trim();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 0.5);
+  if (hit){
+    const path = new Path2D();
+    path.rect(x - w / 2, y - 10, w, 20);
+    faces.push({path, ...hit});
+  }
+}
+
+const floorZ = level => (level < 0 ? level : level - 1) * (FLOOR_M + pull.value / 100 * 11);
+const floorName = f => f < 0 ? "Ground " + -f : "Floor " + f;
+
+function flyTo(target){
+  cancelAnimationFrame(anim);
+  const from = {...view}, start = performance.now();
+  if (reduced){ view = {...view, ...target}; draw(); return; }
+  const step = now => {
+    const t = Math.min(1, (now - start) / 550), e = 1 - Math.pow(1 - t, 3);
+    for (const k of Object.keys(target)) view[k] = from[k] + (target[k] - from[k]) * e;
+    draw();
+    if (t < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+function choose(key, level){
+  const changed = key !== selected;
+  const next = level === undefined ? null : level;
+  /* picking the floor already shown brings the whole stack back */
+  floor = !changed && next !== null && next === floor ? null : next;
+  selected = key;
+  render();
+  if (!key){
+    if (changed) flyTo({...home});
+    else draw();
+    return;
+  }
+  const s = centre(byKey[key]);
+  const zoom = Math.max(3.6, home.zoom * 2);
+  if (floor === null)
+    flyTo({x: s.cx, y: s.cy + 8, z: 0, iso: 0, zoom, yaw: changed ? HOLO.yaw : view.yaw, pitch: HOLO.pitch});
+  else
+    flyTo({x: s.cx, y: s.cy, z: floorZ(floor), iso: 1, zoom: zoom * 1.25, yaw: view.yaw, pitch: 1.15});
+}
+
+function el(tagName, text, attrs){
+  const node = document.createElement(tagName);
+  if (text) node.textContent = text;
+  Object.assign(node, attrs || {});
+  return node;
+}
+
+function personRow(l, showBuilding){
+  const row = el("div", "", {className: "person"});
+  row.append(el("a", l.n, {href: D.atlas + "#person-" + l.id, target: "atlas"}));
+  const info = el("div");
+  const where = [];
+  if (showBuilding) where.push(byKey[l.b].short);
+  if (byKey[l.b].floors) where.push(l.f === null ? "floor not known" : floorName(l.f).toLowerCase());
+  info.append((where.length ? where.join(", ") + ". " : "") + (l.d === "paper" ? "Address on a " : l.d === "directory" ? "Office in the " : "Named on their "));
+  info.append(el("a", l.d === "paper" ? l.y + " paper" : l.d === "directory" ? "Emory directory" : "profile page", {href: l.s, target: "_blank", rel: "noopener"}));
+  row.append(info);
+  return row;
+}
+
+function render(){
+  list.textContent = "";
+  const words = q.value.trim().toLowerCase();
+  if (words){
+    const hits = D.labs.filter(l => l.n.toLowerCase().includes(words));
+    list.append(el("p", hits.length ? hits.length + " found" : "No one by that name is placed in a building yet.", {className: "note"}));
+    hits.slice(0, 80).forEach(l => list.append(personRow(l, true)));
+    return;
+  }
+  if (!selected){
+    list.append(el("p", "People are placed by an Emory directory office address or an address on their papers since " + D.since + ". Checked " + D.checked + ". It does not prove where they sit today.", {className: "note"}));
+    list.append(el("p", D.placed + " of " + D.total + " Atlas people are placed. Some appear in more than one building.", {className: "note"}));
+    for (const [kind, title] of [["research", "Research buildings"], ["clinic", "Hospitals and clinics"]]){
+      list.append(el("h3", title));
+      for (const b of D.buildings.filter(x => x.kind === kind).sort((x, y) => peopleIn(y.key).length - peopleIn(x.key).length)){
+        const row = el("button", "", {type: "button", className: "row"});
+        row.append(el("span", b.label), el("span", peopleIn(b.key).length + " people"));
+        row.onclick = () => choose(b.key);
+        list.append(row);
+      }
+    }
+    return;
+  }
+  const b = byKey[selected], everyone = peopleIn(selected);
+  const back = el("button", "All buildings", {type: "button", className: "back"});
+  back.onclick = () => choose(null);
+  list.append(back, el("h2", b.label), el("p", everyone.length + " people placed here." + (b.guess ? " The number of floors is a guess." : "") + (b.square ? " The square marks the location, not the building's real shape." : "") + (b.far ? " It is off the main campus." : ""), {className: "note"}));
+  const maps = el("a", "Open in Google Maps", {href: "https://www.google.com/maps/search/?api=1&query=" + b.at.join(","), target: "_blank", rel: "noopener", className: "maps"});
+  list.append(maps);
+  let shown = everyone;
+  if (b.floors){
+    const bar = el("div", "", {className: "floors"});
+    const option = (text, value) => {
+      const btn = el("button", text, {type: "button"});
+      btn.setAttribute("aria-pressed", String(floor === value));
+      btn.onclick = () => choose(selected, value);
+      bar.append(btn);
+    };
+    option("All", null);
+    b.floors.slice().reverse().forEach(f => option(f < 0 ? "G" + -f : String(f), f));
+    list.append(bar);
+    if (floor !== null) shown = everyone.filter(l => l.f === floor);
+    if (!shown.length) list.append(el("p", "No one is placed on this floor yet.", {className: "note"}));
+  }
+  shown.slice().sort((a, c) => (c.f === null ? -99 : c.f) - (a.f === null ? -99 : a.f) || a.n.localeCompare(c.n))
+       .forEach(l => list.append(personRow(l, false)));
+}
+
+function resize(){
+  size = {w: canvas.clientWidth, h: canvas.clientHeight, dpr: window.devicePixelRatio || 1};
+  canvas.width = size.w * size.dpr; canvas.height = size.h * size.dpr;
+  fitHome();
+  if (!touched && !selected) view = {...home};
+  draw();
+}
+
+const pointers = new Map();
+let moved = 0;
+canvas.addEventListener("pointerdown", e => {
+  cancelAnimationFrame(anim);
+  touched = true;
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 1) moved = 0;
+});
+canvas.addEventListener("pointermove", e => {
+  const last = pointers.get(e.pointerId);
+  if (!last) return;
+  const dx = e.clientX - last[0], dy = e.clientY - last[1];
+  if (pointers.size === 2){
+    const other = [...pointers].find(([id]) => id !== e.pointerId)[1];
+    const before = Math.hypot(last[0] - other[0], last[1] - other[1]);
+    const after = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+    if (before > 0) view.zoom = Math.min(12, Math.max(0.6, view.zoom * after / before));
+    moved += 10;
+  } else if (!selected || e.shiftKey || e.buttons === 2){
+    const k = scale(), c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+    const rx = -dx / k, ry = dy / (k * Math.sin(view.pitch));
+    view.x += rx * c + ry * s; view.y += -rx * s + ry * c;
+    moved += Math.abs(dx) + Math.abs(dy);
+  } else {
+    view.yaw += dx * 0.008;
+    view.pitch = Math.min(FLAT, Math.max(0.35, view.pitch + dy * 0.006));
+    moved += Math.abs(dx) + Math.abs(dy);
+  }
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  draw();
+});
+const release = e => pointers.delete(e.pointerId);
+canvas.addEventListener("pointercancel", release);
+canvas.addEventListener("pointerup", e => {
+  release(e);
+  if (moved > 6 || pointers.size) return;
+  const box = canvas.getBoundingClientRect();
+  const x = (e.clientX - box.left) * size.dpr, y = (e.clientY - box.top) * size.dpr;
+  ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+  for (let i = faces.length - 1; i >= 0; i--){
+    if (ctx.isPointInPath(faces[i].path, x, y)){
+      q.value = "";
+      choose(faces[i].key, faces[i].floor);
+      return;
+    }
+  }
+});
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  touched = true;
+  view.zoom = Math.min(12, Math.max(0.6, view.zoom * Math.exp(-e.deltaY * 0.0012)));
+  draw();
+}, {passive: false});
+pull.addEventListener("input", () => { if (floor !== null) view.z = floorZ(floor); draw(); });
+q.addEventListener("input", render);
+document.getElementById("reset").onclick = () => { q.value = ""; selected = null; floor = null; render(); flyTo({...home}); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new ResizeObserver(resize).observe(canvas);
+render();
+</script>
+</body>
+</html>
