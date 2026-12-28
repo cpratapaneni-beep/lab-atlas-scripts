@@ -297,6 +297,7 @@ function draw(){
   const placed = [];
   for (const b of D.buildings){
     if (selected && selected !== b.key) continue;
+    if (selected && floor !== null) continue;
     if (!selected && view.zoom < home.zoom * 1.6 && (b.far || b.kind === "clinic")) continue;
     const shape = centre(b), at = project(shape.cx, shape.cy, shape.h);
     const above = selected && b.floors ? project(shape.cx, shape.cy, floorZ(floor === null ? b.floors[b.floors.length - 1] : floor) + 6) : at;
