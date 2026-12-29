@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emory research buildings | Lab Atlas</title>
+<style>
+:root{
+  --ground:#e7ecef; --panel:#fbfcfd; --ink:#0d1f3c; --soft:#56657c; --line:#ccd5de;
+  --blue:#1f4aa8; --gold:#f2a900; --roof:#d8dfe6; --wall:#b9c4cf; --wall2:#a8b4c1;
+  --road:#ffffff; --path:#cfd8e0;
+  --lab-roof:#5b83d6; --lab-wall:#2f5cbd; --lab-wall2:#244a9c; --gold-wall:#c98c00; --gold-wall2:#a87500;
+  --clinic-roof:#7fa3a8; --clinic-wall:#4f7f86; --clinic-wall2:#3f6b72;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ground:#0f1726; --panel:#172134; --ink:#e8eef8; --soft:#9dadc6; --line:#2c3a54;
+    --blue:#8fb0ff; --roof:#27344a; --wall:#1e2a3f; --wall2:#19233a; --road:#3a4760; --path:#25324a;
+    --lab-roof:#5a7fd0; --lab-wall:#3b5ea9; --lab-wall2:#2f4c8a;
+    --clinic-roof:#54808a; --clinic-wall:#3a636c; --clinic-wall2:#2f525a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--ground);display:grid;grid-template-columns:1fr 360px;overflow:hidden}
+#stage{position:relative;min-width:0;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;left:20px;top:16px;pointer-events:none;max-width:70%}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--soft)}
+.tools{position:absolute;left:20px;bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;right:20px}
+.tools label{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:6px}
+.tools .credit{margin-left:auto;color:var(--soft);font-size:12px}
+.tools a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.tools button[aria-pressed=true]{background:#f2a900;color:#0d1f3c}
+.tools button{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:6px}
+body.holo #stage{background:radial-gradient(circle at 50% 45%,#10294a,#050b17 75%);--ink:#e8f6ff;--soft:#9cc4e0;--panel:#10233f;--line:#24476e}
+body.holo #stage header h1,body.holo #stage header p,body.holo #stage .tools{color:var(--ink)}
+.tools label{color:var(--ink)}
+body:not(.holo) #pullbox{display:none}
+body.plan #pullbox,body.plan header p,body.plan canvas{visibility:hidden}
+#plan{position:absolute;left:0;right:0;top:64px;bottom:56px;overflow:hidden;touch-action:none;cursor:grab}
+#plan[hidden]{display:none}
+#slices{position:absolute;left:0;right:0;top:64px;bottom:64px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-content:center;padding:8px 20px}
+#slices[hidden]{display:none}
+.slice{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid rgba(160,215,245,.28);border-radius:10px;background:rgba(19,39,66,.72);color:#eaf6ff;text-align:left;animation:fan .35s ease-out backwards}
+.slice:hover,.slice:focus-visible{border-color:#ffd166;background:#17304f}
+.slice img{width:100%;height:120px;object-fit:contain}
+.slice b{font-size:14px} .slice span{font-size:12px;color:#a9cbe0}
+body.fan canvas,body.fan #pullbox,body.fan #slidebox,body.fan header p{visibility:hidden}
+@keyframes fan{from{opacity:0;transform:translateY(-28px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.slice{animation:none}}
+#sheet{position:absolute;left:0;top:0;transform-origin:0 0}
+#sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.pin{position:absolute;transform:translate(-50%,-50%) scale(var(--unzoom,1));border:0;border-radius:5px;padding:2px 7px;background:#ffd166;color:#0d1f3c;font-size:12px;font-weight:700;white-space:nowrap}
+#stamp{position:absolute;left:20px;right:20px;top:0;margin:0;color:#ffd166;font-size:13px;font-weight:600;pointer-events:none}
+#tray{position:absolute;left:20px;right:20px;top:22px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-height:96px;overflow:auto;color:var(--ink);font-size:13px}
+#tray .pin{position:static;transform:none}
+.mark{position:absolute;transform:translate(-50%,-50%) scale(var(--unzoom,1));padding:0 3px;border-radius:3px;background:#0a162a;color:#cfefff;font-size:10px;font-weight:600;line-height:13px;white-space:nowrap;pointer-events:none}
+.pin[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #f2a900}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.find{padding:14px 16px;border-bottom:1px solid var(--line)}
+.find input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--ground)}
+#list{overflow:auto;padding:8px 16px 24px;flex:1}
+h2{font-size:19px;line-height:1.2;margin:10px 0 2px}
+.note{color:var(--soft);font-size:13px;margin:2px 0 10px}
+.note a{color:var(--blue)}
+#list .maps{display:block;margin-bottom:6px}
+h3{font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:600}
+.back{background:none;border:0;padding:6px 0;color:var(--blue)}
+.row{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0}
+.row span:last-child{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.maps{display:inline-block;color:var(--blue);margin-bottom:4px}
+.floors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.floors button{border:1px solid var(--line);background:none;border-radius:6px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.floors button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0d1f3c}
+.person{padding:9px 0;border-bottom:1px solid var(--line)}
+.person a{color:var(--blue);font-weight:600;text-decoration:none}
+.person a:hover{text-decoration:underline}
+.person div{font-size:13px;color:var(--soft)}
+.person div a{font-weight:400}
+@media (max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:55% 45%}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  h1{font-size:21px} header{left:14px;top:10px} header p{display:none}
+  .tools{left:10px;bottom:8px;right:10px} .tools .credit{width:100%;margin:0}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="map" role="img" aria-label="3D map of Emory research buildings. The list beside it has the same content."></canvas>
+  <header><h1>Emory research buildings</h1><p>Drag to move, scroll to zoom, click a building to open it. Blue is research, green is hospital or clinic.</p></header>
+  <div id="slices" hidden></div>
+  <div id="plan" hidden><div id="sheet"></div><p id="stamp"></p><div id="tray"></div></div>
+  <div class="tools">
+    <label id="pullbox">Pull floors apart <input id="pull" type="range" min="0" max="100" value="0"></label>
+    <label id="slidebox">Slide left or right <input id="slide" type="range" min="-100" max="100" value="0"></label>
+    <button id="reset" type="button">Back to map</button>
+    <button id="wheel" type="button" aria-pressed="false">Scroll to move</button>
+    <span class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Heights are approximate.</span>
+  </div>
+</main>
+<aside>
+  <div class="find"><input id="q" type="search" placeholder="Find a person" aria-label="Find a person"></div>
+  <div id="list" aria-live="polite"></div>
+</aside>
+<script id="campusdata" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("campusdata").textContent);
+const canvas = document.getElementById("map"), ctx = canvas.getContext("2d");
+const list = document.getElementById("list"), pull = document.getElementById("pull"), q = document.getElementById("q");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FLOOR_M = 4.3;
+
+const peopleIn = key => D.labs.filter(l => l.b === key);
+const byKey = Object.fromEntries(D.buildings.map(b => [b.key, b]));
+const labShapes = new Map(D.buildings.map(b => [b.way, b]));
+let selected = null, floor = null, room = null, faces = [], size = {w:0, h:0, dpr:1};
+const FLAT = Math.PI / 2, HOLO = {yaw: -0.45, pitch: 0.72};
+const home = {x:0, y:0, yaw:0, pitch:FLAT, zoom:1, z:0, iso:0};
+let view = {...home}, anim = null, touched = false;
+
+function footprint(shape){
+  const pts = shape.p.slice();
+  let area = 0;
+  for (let i = 0; i < pts.length; i++){
+    const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+    area += ax * by - bx * ay;
+  }
+  if (area < 0) pts.reverse();
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  return {...shape, p: pts, cx, cy};
+}
+const shapes = D.shapes.map(footprint);
+const centre = b => shapes.find(s => s.id === b.way);
+
+/* Centre the whole-campus view on the blue buildings, whatever the screen shape. */
+function fitHome(){
+  const c = Math.cos(home.yaw), s = Math.sin(home.yaw), pts = D.buildings.filter(b => !b.far && b.kind === "research").map(b => centre(b));
+  const xs = pts.map(p => p.cx * c - p.cy * s), ys = pts.map(p => p.cx * s + p.cy * c);
+  const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const wide = Math.max(...xs) - Math.min(...xs) + 230;
+  const tall = (Math.max(...ys) - Math.min(...ys)) * Math.sin(home.pitch) + 260;
+  home.x = mx * c + my * s;
+  home.y = -mx * s + my * c;
+  home.zoom = Math.min(size.w / wide, size.h / tall) / (Math.min(size.w, size.h * 1.4) / 950);
+}
+
+function scale(){ return Math.min(size.w, size.h * 1.4) / 950 * view.zoom; }
+function project(x, y, z){
+  const c = Math.cos(view.yaw), s = Math.sin(view.yaw), dx = x - view.x, dy = y - view.y;
+  const rx = dx * c - dy * s, ry = dx * s + dy * c, k = scale();
+  return [size.w / 2 + rx * k, size.h / 2 - (ry * Math.sin(view.pitch) + (z - view.z) * Math.cos(view.pitch)) * k];
+}
+const depth = (x, y) => (x - view.x) * Math.sin(view.yaw) + (y - view.y) * Math.cos(view.yaw);
+
+function polygon(points, fill, stroke){
+  const path = new Path2D();
+  points.forEach((p, i) => i ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1]));
+  path.closePath();
+  ctx.fillStyle = fill; ctx.fill(path);
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 0.6; ctx.stroke(path); }
+  return path;
+}
+
+/* One extruded slab: the walls that face the viewer, far to near, then the roof. */
+function prism(shape, z0, z1, colors, hit){
+  const c = Math.cos(view.yaw), s = Math.sin(view.yaw), walls = [];
+  for (let i = 0; i < shape.p.length; i++){
+    const a = shape.p[i], b = shape.p[(i + 1) % shape.p.length];
+    const nx = b[1] - a[1], ny = a[0] - b[0];
+    if (nx * s + ny * c >= 0) continue;
+    const turned = nx * c - ny * s;
+    walls.push({a, b, d: depth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), shade: turned > 0});
+  }
+  walls.sort((m, n) => n.d - m.d);
+  for (const w of walls){
+    const path = polygon([project(w.a[0], w.a[1], z0), project(w.b[0], w.b[1], z0), project(w.b[0], w.b[1], z1), project(w.a[0], w.a[1], z1)], w.shade ? colors.wall2 : colors.wall, colors.edge);
+    if (hit) faces.push({path, ...hit});
+    for (let n = 0; n < (colors.windows || 0); n++){
+      const z = z0 + (z1 - z0) * (n + 0.55) / colors.windows;
+      const at = t => project(w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t, z);
+      const from = at(0.05), to = at(0.95);
+      ctx.lineWidth = Math.max(1.2, (z1 - z0) / colors.windows * scale() * 0.5);
+      ctx.strokeStyle = w.shade ? "#27496b" : "#33608a";
+      ctx.setLineDash([Math.max(2.5, scale() * 2), Math.max(1.5, scale() * 1.2)]);
+      ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...to); ctx.stroke();
+      /* a thin glint along the top of each pane */
+      ctx.lineWidth = Math.max(0.6, ctx.lineWidth * 0.18); ctx.strokeStyle = "rgba(190,232,255,.75)";
+      ctx.beginPath(); ctx.moveTo(from[0], from[1] - scale() * 0.45); ctx.lineTo(to[0], to[1] - scale() * 0.45); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  const top = polygon(shape.p.map(p => project(p[0], p[1], z1)), colors.roof, colors.edge);
+  if (hit) faces.push({path: top, ...hit});
+}
+
+/* Streets and paths under the flat map, with each street named once. */
+function drawRoads(){
+  const css = getComputedStyle(document.documentElement);
+  const named = new Map();
+  ctx.lineCap = ctx.lineJoin = "round";
+  for (const road of D.roads){
+    const pts = road.p.map(p => project(p[0], p[1], 0));
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.strokeStyle = css.getPropertyValue(road.w > 4 ? "--road" : "--path").trim();
+    ctx.lineWidth = Math.max(0.8, road.w * scale());
+    ctx.stroke();
+    if (!road.n) continue;
+    for (let i = 1; i < pts.length; i++){
+      const length = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const mid = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2];
+      const inside = mid[0] > 60 && mid[0] < size.w - 60 && mid[1] > 70 && mid[1] < size.h - 50;
+      if (inside && length > (named.get(road.n)?.length || 70))
+        named.set(road.n, {length, mid, angle: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])});
+    }
+  }
+  ctx.font = "11px 'Segoe UI', system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = css.getPropertyValue("--soft").trim();
+  for (const [name, at] of named){
+    ctx.save();
+    ctx.translate(...at.mid);
+    ctx.rotate(Math.abs(at.angle) > Math.PI / 2 ? at.angle + Math.PI : at.angle);
+    ctx.fillText(name, 0, 0);
+    ctx.restore();
+  }
+}
+
+function inside(x, y, pts){
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+/* For floors with no published drawing: a sketch on the building's real outline, stamped as such. */
+const sketches = new Map();
+function sketch(key, level){
+  const id = key + "/" + level;
+  if (sketches.has(id)) return sketches.get(id);
+  const shape = centre(byKey[key]);
+  let angle = 0, longest = 0;
+  shape.p.forEach((a, i) => {
+    const b = shape.p[(i + 1) % shape.p.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d > longest){ longest = d; angle = Math.atan2(b[1] - a[1], b[0] - a[0]); }
+  });
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const turned = shape.p.map(([x, y]) => [x * c + y * s, x * s - y * c]);
+  const xs = turned.map(p => p[0]), ys = turned.map(p => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), k = 1400 / (Math.max(...xs) - x0);
+  const W = 1440, H = Math.round((Math.max(...ys) - y0) * k) + 40;
+  const outline = turned.map(([x, y]) => ((x - x0) * k + 20).toFixed(1) + "," + ((y - y0) * k + 20).toFixed(1)).join(" ");
+  const u = 3.3 * k, lines = [];
+  const rect = (x, y, w, h) => lines.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`);
+  /* offices along both long walls, two corridors, benches between them */
+  const deep = Math.min(u * 1.6, H * 0.2), hall = deep * 0.55, top = 20 + deep + hall, bottom = H - 20 - deep - hall;
+  for (let x = 20; x < W - 20; x += u){ rect(x, 20, u, deep); rect(x, H - 20 - deep, u, deep); }
+  lines.push(`<path d="M20 ${top}H${W - 20}M20 ${bottom}H${W - 20}"/>`);
+  for (let x = 20 + u * 0.3; x < W - 20; x += u * 1.5){
+    rect(x, top + hall * 0.3, u * 1.2, Math.max(0, bottom - top - hall * 0.6));
+    for (let y = top + hall; y < bottom - hall; y += u * 0.9) rect(x + u * 0.25, y, u * 0.7, u * 0.3);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+    + `<clipPath id="c"><polygon points="${outline}"/></clipPath>`
+    + `<polygon points="${outline}" transform="translate(8 12)" fill="#02060d" opacity=".5"/>`
+    + `<polygon points="${outline}" fill="#17304f"/>`
+    + `<g clip-path="url(#c)" fill="#2c6f86" fill-opacity=".38" stroke="#9fd8ec" stroke-width="1.2" stroke-opacity=".55">${lines.join("")}</g>`
+    + `<polygon points="${outline}" fill="none" stroke="#cfe9f7" stroke-width="4" stroke-linejoin="round"/></svg>`;
+  const made = {img: "data:image/svg+xml," + encodeURIComponent(svg), ratio: W / H, rooms: {}, sketch: true};
+  sketches.set(id, made);
+  return made;
+}
+
+const roomsOn = (key, level) => {
+  const count = new Map();
+  for (const l of peopleIn(key)) if (l.f === level && l.r) count.set(l.r, (count.get(l.r) || 0) + 1);
+  return [...count].sort((a, c) => a[0].localeCompare(c[0], undefined, {numeric: true}));
+};
+
+const planBox = document.getElementById("plan"), sheet = document.getElementById("sheet");
+const tray = document.getElementById("tray"), stamp = document.getElementById("stamp");
+const planFor = () => selected && floor !== null ? D.plans[selected]?.[floor] || sketch(selected, floor) : null;
+const roomKey = r => r.toUpperCase().replace(/[^A-Z0-9]/g, "");
+let sheetAt = {x:0, y:0, k:1}, drawnPlan = null;
+
+function placeSheet(){
+  sheet.style.transform = `translate(${sheetAt.x}px,${sheetAt.y}px) scale(${sheetAt.k})`;
+  sheet.style.setProperty("--unzoom", 1 / sheetAt.k);
+}
+
+/* The real drawing replaces the 3D view for floors we have one for. */
+function showPlan(){
+  const plan = planFor();
+  document.body.classList.toggle("plan", !!plan);
+  planBox.hidden = !plan;
+  if (!plan){ drawnPlan = null; return; }
+  if (drawnPlan !== plan){
+    drawnPlan = plan;
+    const w = Math.min(planBox.clientWidth - 24, (planBox.clientHeight - 60) * plan.ratio);
+    sheet.style.width = w + "px"; sheet.style.height = w / plan.ratio + "px";
+    sheetAt = {x: (planBox.clientWidth - w) / 2, y: 48 + (planBox.clientHeight - 48 - w / plan.ratio) / 2, k: 1};
+    placeSheet();
+  }
+  sheet.textContent = "";
+  tray.textContent = "";
+  stamp.textContent = plan.sketch ? "Sketch on the real outline. The rooms drawn here are made up."
+    : plan.predicted ? "Predicted layout from photos and the architect's description. Not a real floor plan."
+    : plan.borrowed && !Object.keys(plan.rooms).length ? "Floor " + plan.drawn + " drawing, shown for " + floorName(floor).toLowerCase() : "";
+  sheet.append(el("img", "", {src: plan.img, alt: "Floor plan of " + byKey[selected].label + ", " + floorName(floor), draggable: false}));
+  const taken = new Set(roomsOn(selected, floor).map(([name]) => roomKey(name)));
+  for (const [text, x, y] of plan.labels || []){
+    if (taken.has(text)) continue;
+    const mark = el("span", text, {className: "mark"});
+    mark.style.left = x + "%"; mark.style.top = y + "%";
+    sheet.append(mark);
+  }
+  for (const [name, people] of roomsOn(selected, floor)){
+    const at = plan.rooms[roomKey(name)];
+    const who = peopleIn(selected).filter(l => l.f === floor && l.r === name);
+    const pin = el("button", name + ", " + (people > 1 ? people + " people" : who[0].n.split(" ").pop()),
+      {type: "button", className: "pin", title: who.map(l => l.n).join(", ")});
+    if (at){ pin.style.left = at[0] + "%"; pin.style.top = at[1] + "%"; }
+    pin.setAttribute("aria-pressed", String(room === name));
+    pin.onpointerdown = e => e.stopPropagation();
+    pin.onclick = () => choose(selected, floor, name);
+    (at ? sheet : tray).append(pin);
+  }
+  if (tray.children.length) tray.prepend(el("span", "Rooms on this floor, position not known:"));
+}
+
+let drag = null;
+tray.addEventListener("pointerdown", e => e.stopPropagation());
+planBox.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; planBox.setPointerCapture(e.pointerId); });
+planBox.addEventListener("pointermove", e => {
+  if (!drag) return;
+  sheetAt.x += e.clientX - drag[0]; sheetAt.y += e.clientY - drag[1];
+  drag = [e.clientX, e.clientY]; placeSheet();
+});
+planBox.addEventListener("pointerup", () => drag = null);
+planBox.addEventListener("pointercancel", () => drag = null);
+/* The wheel zooms unless "Scroll to move" is on; pinch or Ctrl+wheel always zooms. */
+let scrollMoves = false;
+document.getElementById("wheel").onclick = e => {
+  scrollMoves = !scrollMoves;
+  e.currentTarget.setAttribute("aria-pressed", String(scrollMoves));
+};
+const pans = e => scrollMoves && !e.ctrlKey;
+const wheelBy = e => {
+  const unit = e.deltaMode ? 30 : 1;
+  return e.shiftKey && !e.deltaX ? [e.deltaY * unit, 0] : [e.deltaX * unit, e.deltaY * unit];
+};
+
+planBox.addEventListener("wheel", e => {
+  e.preventDefault();
+  if (pans(e)){
+    const [dx, dy] = wheelBy(e);
+    sheetAt.x -= dx; sheetAt.y -= dy; placeSheet();
+    return;
+  }
+  const box = planBox.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+  const k = Math.min(6, Math.max(0.15, sheetAt.k * Math.exp(-e.deltaY * 0.0015)));
+  sheetAt = {x: x - (x - sheetAt.x) * k / sheetAt.k, y: y - (y - sheetAt.y) * k / sheetAt.k, k};
+  placeSheet();
+}, {passive: false});
+
+/* HSRB II: a full-width base floor, then two towers either side of the atrium (read from the level 1 figure
+   and the architect's description; the split is by proportion, not surveyed). Other buildings are one block. */
+function massing(shape, key, level){
+  if (key !== "hsrb2" || level < 2) return [shape];
+  const toward = (a, t) => [a[0] + (shape.cx - a[0]) * t, a[1] + (shape.cy - a[1]) * t];
+  const raw = D.shapes.find(x => x.id === shape.id).p;
+  const tower = (ids, t) => footprint({id: shape.id, h: shape.h, p: ids.map(i => raw[i]).concat(ids.slice().reverse().map(i => toward(raw[i], t)))});
+  return [tower([11, 10, 9], 0.6), tower([12, 13, 0], 0.55)];
+}
+
+/* A pitched roof: each eave edge rises to a smaller copy of the outline, which closes the top. */
+function hipRoof(shape, z, tile, hit){
+  const eave = shape.p, ridge = eave.map(p => [p[0] + (shape.cx - p[0]) * 0.34, p[1] + (shape.cy - p[1]) * 0.34]);
+  const slopes = eave.map((a, i) => {
+    const j = (i + 1) % eave.length, b = eave[j];
+    return {a, b, c: ridge[j], d: ridge[i], far: depth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), turned: Math.atan2(b[1] - a[1], b[0] - a[0])};
+  }).sort((m, n) => n.far - m.far);
+  for (const f of slopes){
+    const lit = (Math.sin(f.turned + view.yaw) + 1) / 2;
+    const path = polygon([project(f.a[0], f.a[1], z), project(f.b[0], f.b[1], z), project(f.c[0], f.c[1], z + 3.4), project(f.d[0], f.d[1], z + 3.4)],
+      `hsl(12 ${46 + lit * 8}% ${32 + lit * 20}%)`, tile.edge);
+    faces.push({path, ...hit});
+  }
+  faces.push({path: polygon(ridge.map(p => project(p[0], p[1], z + 3.4)), tile.roof, tile.edge), ...hit});
+}
+
+/* The building from outside: stone walls, window bands, red tile roof, as on the Emory health sciences campus. */
+function exterior(shape, b){
+  const stone = {roof: "#e6ddcb", wall: "#dfd3ba", wall2: "#b9aa8c", edge: "rgba(60,48,32,.35)"};
+  const tile = {roof: "#bd6046", wall: "#a14a33", wall2: "#85392a", edge: "rgba(70,24,12,.55)"};
+  const hit = {key: b.key, floor: null}, above = b.floors.filter(f => f > 0).length;
+  const base = b.key === "hsrb2" ? 1 : above, h = FLOOR_M * above;
+  /* lawn and a soft shadow so the building sits on something */
+  const ground = (grow, dx, dy, fill) => polygon(shape.p.map(p => project(shape.cx + (p[0] - shape.cx) * grow + dx, shape.cy + (p[1] - shape.cy) * grow + dy, 0)), fill);
+  ground(1.3, 0, 0, "rgba(92,150,118,.16)");
+  ground(1.06, 5, -6, "rgba(0,4,10,.45)");
+  prism(shape, 0, FLOOR_M * base, {...stone, windows: base}, hit);
+  const parts = b.key === "hsrb2" ? massing(shape, b.key, 2) : [shape];
+  parts.sort((m, n) => depth(n.cx, n.cy) - depth(m.cx, m.cy));
+  for (const part of parts){
+    if (above > base) prism(part, FLOOR_M * base, h, {...stone, windows: above - base}, hit);
+    prism(part, h, h + 0.9, stone, hit);
+    hipRoof(part, h + 0.9, tile, hit);
+  }
+}
+
+const slices = document.getElementById("slices");
+let fan = false;
+/* Every floor of the open building, laid out side by side; pick one to open it. */
+function showSlices(){
+  const b = selected ? byKey[selected] : null, open = !!(fan && b && b.floors && floor === null);
+  document.body.classList.toggle("fan", open);
+  slices.hidden = !open;
+  slices.textContent = "";
+  if (!open) return;
+  b.floors.slice().reverse().forEach((level, i) => {
+    const plan = D.plans[selected]?.[level] || sketch(selected, level);
+    const people = peopleIn(selected).filter(l => l.f === level).length;
+    const card = el("button", "", {type: "button", className: "slice"});
+    card.style.animationDelay = i * 45 + "ms";
+    card.append(el("img", "", {src: plan.img, alt: ""}), el("b", floorName(level) + (people ? ", " + people + (people > 1 ? " people" : " person") : "")),
+      el("span", plan.sketch ? "Sketch, rooms made up" : plan.predicted ? "Predicted layout" : plan.borrowed ? "Floor " + plan.drawn + " drawing reused" : "Published drawing"));
+    card.onclick = () => choose(selected, level);
+    slices.append(card);
+  });
+}
+
+function draw(){
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  const plain = {roof: v("--roof"), wall: v("--wall"), wall2: v("--wall2"), edge: v("--line")};
+  let lab = {roof: v("--lab-roof"), wall: v("--lab-wall"), wall2: v("--lab-wall2"), edge: v("--ground")};
+  const clinic = {roof: v("--clinic-roof"), wall: v("--clinic-wall"), wall2: v("--clinic-wall2"), edge: v("--ground")};
+  const tone = b => b.kind === "clinic" ? clinic : lab;
+  const gold = {roof: v("--gold"), wall: v("--gold-wall"), wall2: v("--gold-wall2"), edge: v("--ground")};
+  const holo = {roof: "rgba(70,190,255,.20)", wall: "rgba(70,190,255,.34)", wall2: "rgba(70,190,255,.26)", edge: "#7fe0ff"};
+  const chosen = {roof: "rgba(242,169,0,.55)", wall: "rgba(242,169,0,.6)", wall2: "rgba(242,169,0,.45)", edge: "#ffd166"};
+  ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+  ctx.clearRect(0, 0, size.w, size.h);
+  faces = [];
+  if (!selected) drawRoads();
+  const ordered = shapes.slice().sort((a, b) => depth(b.cx, b.cy) - depth(a.cx, a.cy));
+  for (const shape of ordered){
+    const b = labShapes.get(shape.id);
+    if (b && selected === b.key) continue;
+    ctx.globalAlpha = selected ? 0.1 * (1 - view.iso) : 1;
+    prism(shape, 0, shape.h, b ? tone(b) : plain, b ? {key: b.key, floor: null} : null);
+  }
+  ctx.globalAlpha = 1;
+  document.body.classList.toggle("holo", !!selected);
+  if (selected){
+    const b = byKey[selected], shape = centre(b);
+    if (b.floors && floor === null && pull.value < 15){
+      exterior(shape, b);
+    } else if (b.floors){
+      const gap = pull.value / 100 * 11, labels = [];
+      for (const level of b.floors){
+        const z = floorZ(level);
+        const alpha = level === floor ? 1 : 1 - view.iso;
+        if (alpha < 0.02) continue;
+        ctx.globalAlpha = alpha;
+        for (const part of massing(shape, b.key, level))
+          prism(part, z, z + FLOOR_M * 0.8, level === floor ? chosen : holo, {key: b.key, floor: level});
+        const left = Math.min(...shape.p.map(p => project(p[0], p[1], z)[0]));
+        const at = [Math.max(50, left - 46), project(shape.cx, shape.cy, z)[1]];
+        const n = peopleIn(b.key).filter(l => l.f === level).length;
+        if (level === floor || (pull.value > 25 && view.iso < 0.5)) labels.push([at[0], at[1], floorName(level) + (n ? ", " + n + (n > 1 ? " people" : " person") : ""), level === floor, {key: b.key, floor: level}]);
+      }
+      ctx.globalAlpha = 1;
+      labels.forEach(args => tag(...args));
+    } else {
+      prism(shape, 0, shape.h, holo, {key: b.key, floor: null});
+    }
+  }
+  const placed = [];
+  for (const b of D.buildings){
+    if (selected && selected !== b.key) continue;
+    if (selected && floor !== null) continue;
+    if (!selected && view.zoom < home.zoom * 1.6 && (b.far || b.kind === "clinic")) continue;
+    const shape = centre(b), at = project(shape.cx, shape.cy, shape.h);
+    const above = selected && b.floors ? project(shape.cx, shape.cy, floorZ(floor === null ? b.floors[b.floors.length - 1] : floor) + 6) : at;
+    let y = above[1] - 16;
+    while (placed.some(p => Math.abs(p[0] - at[0]) < 110 && Math.abs(p[1] - y) < 22)) y -= 22;
+    placed.push([at[0], y]);
+    tag(at[0], y, b.short + "  " + peopleIn(b.key).length, false, {key: b.key, floor: null});
+  }
+}
+
+function tag(x, y, text, strong, hit){
+  const css = getComputedStyle(document.documentElement);
+  ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = css.getPropertyValue(strong ? "--gold" : "--panel").trim();
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 10, w, 20, 5); ctx.fill();
+  ctx.fillStyle = strong ? "#0d1f3c" : css.getPropertyValue("--ink").trim();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 0.5);
+  if (hit){
+    const path = new Path2D();
+    path.rect(x - w / 2, y - 10, w, 20);
+    faces.push({path, ...hit});
+  }
+}
+
+const floorZ = level => (level < 0 ? level : level - 1) * (FLOOR_M + pull.value / 100 * 11);
+const floorName = f => f < 0 ? "Ground " + -f : "Floor " + f;
+
+function flyTo(target){
+  cancelAnimationFrame(anim);
+  const from = {...view}, start = performance.now();
+  if (reduced){ view = {...view, ...target}; draw(); return; }
+  const step = now => {
+    const t = Math.min(1, (now - start) / 550), e = 1 - Math.pow(1 - t, 3);
+    for (const k of Object.keys(target)) view[k] = from[k] + (target[k] - from[k]) * e;
+    draw();
+    if (t < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+function choose(key, level, pickedRoom){
+  const changed = key !== selected;
+  slid = 0; document.getElementById("slide").value = 0;
+  if (pickedRoom !== undefined && !changed && level === floor){
+    room = room === pickedRoom ? null : pickedRoom;
+    render(); draw();
+    return;
+  }
+  room = null;
+  /* a second click on the open building fans its floors out */
+  fan = !changed && level === null && floor === null && !!byKey[key]?.floors && !fan;
+  const next = level === undefined ? null : level;
+  /* picking the floor already shown brings the whole stack back */
+  floor = !changed && next !== null && next === floor ? null : next;
+  selected = key;
+  render();
+  if (!key){
+    if (changed) flyTo({...home});
+    else draw();
+    return;
+  }
+  const s = centre(byKey[key]);
+  const zoom = Math.max(3.6, home.zoom * 2);
+  if (floor === null)
+    flyTo({x: s.cx, y: s.cy + 8, z: 0, iso: 0, zoom, yaw: changed ? HOLO.yaw : view.yaw, pitch: HOLO.pitch});
+  else
+    flyTo({x: s.cx, y: s.cy, z: floorZ(floor), iso: 1, zoom: zoom * 1.25, yaw: view.yaw, pitch: 1.15});
+}
+
+function el(tagName, text, attrs){
+  const node = document.createElement(tagName);
+  if (text) node.textContent = text;
+  Object.assign(node, attrs || {});
+  return node;
+}
+
+const EVIDENCE = {paper: ["Address on a ", "paper"], directory: ["Office in the ", "Emory directory"], profile: ["Named on their ", "profile page"],
+  registry: ["Practice address in the ", "provider registry"], clinic: ["Listed on their ", "Emory Healthcare page"]};
+
+function personRow(l, showBuilding){
+  const row = el("div", "", {className: "person"});
+  row.append(el("a", l.n, {href: D.atlas + "#person-" + l.id, target: "atlas"}));
+  const info = el("div");
+  const where = [];
+  if (showBuilding) where.push(byKey[l.b].short);
+  if (byKey[l.b].floors) where.push(l.f === null ? "floor not known" : floorName(l.f).toLowerCase());
+  if (l.r) where.push("room or suite " + l.r);
+  info.append((where.length ? where.join(", ") + ". " : "") + EVIDENCE[l.d][0]);
+  info.append(el("a", (l.d === "paper" || l.d === "registry" ? l.y + " " : "") + EVIDENCE[l.d][1], {href: l.s, target: "_blank", rel: "noopener"}));
+  if (l.w) row.append(el("div", l.w));
+  row.append(info);
+  return row;
+}
+
+function render(){
+  list.textContent = "";
+  showPlan();
+  showSlices();
+  /* accents are ignored on both sides, so "Munoz" finds "Muñoz" */
+  const plain = text => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const words = plain(q.value.trim());
+  if (words){
+    const hits = D.labs.filter(l => plain(l.n).includes(words));
+    list.append(el("p", hits.length ? hits.length + " found" : "No one by that name is placed in a building yet.", {className: "note"}));
+    hits.slice(0, 80).forEach(l => list.append(personRow(l, true)));
+    return;
+  }
+  if (!selected){
+    list.append(el("p", "People are placed by an office address in the Emory directory or on a clinic or profile page, a practice address in the US provider registry, or an address on their papers since " + D.since + ". Checked " + D.checked + ". It does not prove where they sit today.", {className: "note"}));
+    list.append(el("p", D.placed + " of " + D.total + " Atlas people are placed. Some appear in more than one building.", {className: "note"}));
+    for (const [kind, title] of [["research", "Research buildings"], ["clinic", "Hospitals and clinics"]]){
+      list.append(el("h3", title));
+      for (const b of D.buildings.filter(x => x.kind === kind).sort((x, y) => peopleIn(y.key).length - peopleIn(x.key).length)){
+        const row = el("button", "", {type: "button", className: "row"});
+        row.append(el("span", b.label), el("span", peopleIn(b.key).length + " people"));
+        row.onclick = () => choose(b.key);
+        list.append(row);
+      }
+    }
+    return;
+  }
+  const b = byKey[selected], everyone = peopleIn(selected);
+  const back = el("button", "All buildings", {type: "button", className: "back"});
+  back.onclick = () => choose(null);
+  list.append(back, el("h2", b.label), el("p", everyone.length + " people placed here." + (b.guess ? " The number of floors is a guess." : "") + (b.square ? " The square marks the location, not the building's real shape." : "") + (b.far ? " It is off the main campus." : ""), {className: "note"}));
+  const maps = el("a", "Open in Google Maps", {href: "https://www.google.com/maps/search/?api=1&query=" + b.at.join(","), target: "_blank", rel: "noopener", className: "maps"});
+  list.append(maps);
+  if (b.floors){
+    const all = el("button", fan ? "Back to the building" : "See every floor", {type: "button", className: "back"});
+    all.onclick = () => { if (floor !== null) choose(selected, null); fan = !fan; render(); };
+    list.append(all);
+  }
+  let shown = everyone;
+  if (b.floors){
+    const bar = el("div", "", {className: "floors"});
+    const option = (text, value) => {
+      const btn = el("button", text, {type: "button"});
+      btn.setAttribute("aria-pressed", String(floor === value));
+      btn.onclick = () => choose(selected, value);
+      bar.append(btn);
+    };
+    option("All", null);
+    b.floors.slice().reverse().forEach(f => option(f < 0 ? "G" + -f : String(f), f));
+    list.append(bar);
+    if (floor !== null) shown = everyone.filter(l => l.f === floor);
+    const plan = planFor();
+    if (plan?.sketch)
+      list.append(el("p", "No published drawing of this floor was found. The outline is the building's real footprint; everything inside it is an illustration.", {className: "note"}));
+    else if (plan?.predicted)
+      list.append(el("p", "No published drawing of this floor was found. This is a prediction from the level 1 drawing, atrium photographs and the architect's description of the two towers. Wall and room positions are not measured.", {className: "note"}));
+    else if (plan){
+      const numbered = Object.keys(plan.rooms).length > 0;
+      const note = el("p", "Drawing from ", {className: "note"});
+      note.append(el("a", plan.title, {href: plan.url, target: "_blank", rel: "noopener"}));
+      note.append(", which may be out of date. " + (plan.borrowed ? "It only shows floor " + plan.drawn + ", so this floor may differ. " : "") + (numbered ? "" : "It has no room numbers. ") + "Scroll to zoom, drag to move.");
+      list.append(note);
+      const missing = numbered ? roomsOn(selected, floor).filter(([name]) => !plan.rooms[roomKey(name)]).map(([name]) => name) : [];
+      if (missing.length) list.append(el("p", "Not on the drawing: " + missing.join(", ") + ".", {className: "note"}));
+    }
+    if (room !== null) shown = shown.filter(l => l.r === room);
+    if (!shown.length) list.append(el("p", "No one is placed on this floor yet.", {className: "note"}));
+  }
+  shown.slice().sort((a, c) => (c.f === null ? -99 : c.f) - (a.f === null ? -99 : a.f) || a.n.localeCompare(c.n))
+       .forEach(l => list.append(personRow(l, false)));
+}
+
+function resize(){
+  size = {w: canvas.clientWidth, h: canvas.clientHeight, dpr: window.devicePixelRatio || 1};
+  canvas.width = size.w * size.dpr; canvas.height = size.h * size.dpr;
+  fitHome();
+  if (!touched && !selected) view = {...home};
+  drawnPlan = null; showPlan();
+  draw();
+}
+
+const pointers = new Map();
+let moved = 0;
+canvas.addEventListener("pointerdown", e => {
+  cancelAnimationFrame(anim);
+  touched = true;
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 1) moved = 0;
+});
+canvas.addEventListener("pointermove", e => {
+  const last = pointers.get(e.pointerId);
+  if (!last) return;
+  const dx = e.clientX - last[0], dy = e.clientY - last[1];
+  if (pointers.size === 2){
+    const other = [...pointers].find(([id]) => id !== e.pointerId)[1];
+    const before = Math.hypot(last[0] - other[0], last[1] - other[1]);
+    const after = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+    if (before > 0) view.zoom = Math.min(12, Math.max(0.6, view.zoom * after / before));
+    moved += 10;
+  } else if (!selected || e.shiftKey || e.buttons === 2){
+    const k = scale(), c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+    const rx = -dx / k, ry = dy / (k * Math.sin(view.pitch));
+    view.x += rx * c + ry * s; view.y += -rx * s + ry * c;
+    moved += Math.abs(dx) + Math.abs(dy);
+  } else {
+    view.yaw += dx * 0.008;
+    view.pitch = Math.min(FLAT, Math.max(0.35, view.pitch + dy * 0.006));
+    moved += Math.abs(dx) + Math.abs(dy);
+  }
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  draw();
+});
+const release = e => pointers.delete(e.pointerId);
+canvas.addEventListener("pointercancel", release);
+canvas.addEventListener("pointerup", e => {
+  release(e);
+  if (moved > 6 || pointers.size) return;
+  const box = canvas.getBoundingClientRect();
+  const x = (e.clientX - box.left) * size.dpr, y = (e.clientY - box.top) * size.dpr;
+  ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+  for (let i = faces.length - 1; i >= 0; i--){
+    if (ctx.isPointInPath(faces[i].path, x, y)){
+      q.value = "";
+      choose(faces[i].key, faces[i].floor, faces[i].room);
+      return;
+    }
+  }
+});
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  touched = true;
+  if (pans(e)){
+    cancelAnimationFrame(anim);
+    const [dx, dy] = wheelBy(e), k = scale(), c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+    const rx = dx / k, ry = -dy / (k * Math.sin(view.pitch));
+    view.x += rx * c + ry * s; view.y += -rx * s + ry * c;
+  } else view.zoom = Math.min(12, Math.max(0.6, view.zoom * Math.exp(-e.deltaY * 0.0012)));
+  draw();
+}, {passive: false});
+const slide = document.getElementById("slide");
+let slid = 0;
+slide.addEventListener("input", () => {
+  const step = (slide.value - slid) / 100 * size.w;
+  slid = +slide.value;
+  if (planFor()){ sheetAt.x -= step; placeSheet(); return; }
+  cancelAnimationFrame(anim);
+  touched = true;
+  const k = scale();
+  view.x += step / k * Math.cos(view.yaw); view.y -= step / k * Math.sin(view.yaw);
+  draw();
+});
+pull.addEventListener("input", () => { if (floor !== null) view.z = floorZ(floor); draw(); });
+q.addEventListener("input", render);
+document.getElementById("reset").onclick = () => { q.value = ""; slid = 0; slide.value = 0; fan = false; selected = null; floor = null; room = null; render(); flyTo({...home}); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new ResizeObserver(resize).observe(canvas);
+render();
+</script>
+</body>
+</html>
