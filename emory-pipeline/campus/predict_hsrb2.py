@@ -3,8 +3,9 @@
 This is NOT a floor plan. It is assembled from: the level 1 figure (tower positions), HOK's published
 description (dry office tower and wet lab tower either side of an atrium; open labs split by a
 "ghost corridor"; four five-module laboratories and eight principal investigators a floor; lab
-support beside them; write-up desks facing the atrium) and atrium photographs (curved balconies).
+support beside them; write-up desks facing the atrium) and atrium photographs (curved balconies); one round atrium ringed by four ledges, as described by the person who uses this map.
 """
+import math
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "data" / "floorplans" / "hsrb2_predicted.svg"
@@ -85,10 +86,20 @@ def draw():
         for v in (0.57, 0.78):
             desks.append(cell(dry_top, dry_low, 0.03 + i * 0.068, 0.03 + i * 0.068 + 0.045, v, v + 0.13))
 
-    atrium = "M255 478 C330 420 470 330 590 292 C700 256 800 232 880 262 C960 300 1010 356 1060 396 C900 440 700 462 560 470 C440 478 330 500 255 478 Z"
-    ring = lambda scale: f'<path d="{atrium}" transform="translate(656 385) scale({scale}) translate(-656 -385)"'
-    stair = "".join(f"M{398 + k * 9} {447 - k * 5.5}l11 14" for k in range(9))
+    cx, cy, tilt = 620, 372, math.radians(-17)
 
+    def oval(rx, ry, deg):
+        x, y = rx * math.cos(math.radians(deg)), ry * math.sin(math.radians(deg))
+        return (f"{cx + x * math.cos(tilt) - y * math.sin(tilt):.1f},"
+                f"{cy + x * math.sin(tilt) + y * math.cos(tilt):.1f}")
+
+    ledges = []  # four balcony arcs with a gap between each
+    for start in (8, 98, 188, 278):
+        outer = [oval(214, 100, start + k * 7.4) for k in range(11)]
+        inner = [oval(160, 66, start + k * 7.4) for k in range(10, -1, -1)]
+        ledges.append(f'<polygon points="{" ".join(outer + inner)}"/>')
+    void = " ".join(oval(150, 58, d) for d in range(0, 360, 8))
+    stair = "".join(f"M{oval(150 - k * 16, 20, 150)}L{oval(150 - k * 16, 58, 150)}" for k in range(7))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
            '<defs><radialGradient id="sky" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#e9f8ff" stop-opacity=".85"/>'
            '<stop offset=".55" stop-color="#6fc3ee" stop-opacity=".4"/><stop offset="1" stop-color="#2a6c99" stop-opacity=".25"/></radialGradient></defs>'
@@ -101,10 +112,9 @@ def draw():
            f'<g fill="#0f2540">{corridor}</g>'
            f'<g fill="#c89b5e" fill-opacity=".8" stroke="#f3ddb8" stroke-width="1">{"".join(offices)}</g>'
            f'<g fill="#f6e7c9" fill-opacity=".75">{"".join(desks)}</g>'
-           f'<path d="{atrium}" fill="url(#sky)" stroke="#f4fbff" stroke-width="6"/>'
-           f'<g fill="none" stroke="#e6f6ff">{ring(".86 .8")} stroke-width="3" stroke-opacity=".7"/>{ring(".7 .62")} stroke-width="2" stroke-opacity=".5"/>'
-           f'{ring(".52 .42")} stroke-width="1.5" stroke-opacity=".4"/><path d="M392 450L470 402M404 465L482 417{stair}" stroke-width="2.5"/></g>'
-           + text(690, 385, "Atrium") + text(560, 672, "Open wet labs") + text(760, 500, "Lab support")
+           f'<polygon points="{void}" fill="url(#sky)" stroke="#f4fbff" stroke-width="3"/>'
+           f'<g fill="#e8f4fb" fill-opacity=".92" stroke="#ffffff" stroke-width="2" stroke-linejoin="round">{"".join(ledges)}</g>'
+           + text(cx, cy + 6, "Open atrium") + text(560, 672, "Open wet labs") + text(760, 500, "Lab support")
            + text(330, 370, "Offices") + text(700, 228, "Write-up desks")
            + "</svg>")
     OUT.write_text(svg, encoding="utf-8")

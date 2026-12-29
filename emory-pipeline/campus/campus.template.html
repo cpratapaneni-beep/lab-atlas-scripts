@@ -44,6 +44,15 @@ body:not(.holo) #pullbox{display:none}
 body.plan #pullbox,body.plan header p,body.plan canvas{visibility:hidden}
 #plan{position:absolute;left:0;right:0;top:64px;bottom:56px;overflow:hidden;touch-action:none;cursor:grab}
 #plan[hidden]{display:none}
+#slices{position:absolute;left:0;right:0;top:64px;bottom:64px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-content:center;padding:8px 20px}
+#slices[hidden]{display:none}
+.slice{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid rgba(160,215,245,.28);border-radius:10px;background:rgba(19,39,66,.72);color:#eaf6ff;text-align:left;animation:fan .35s ease-out backwards}
+.slice:hover,.slice:focus-visible{border-color:#ffd166;background:#17304f}
+.slice img{width:100%;height:120px;object-fit:contain}
+.slice b{font-size:14px} .slice span{font-size:12px;color:#a9cbe0}
+body.fan canvas,body.fan #pullbox,body.fan #slidebox,body.fan header p{visibility:hidden}
+@keyframes fan{from{opacity:0;transform:translateY(-28px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.slice{animation:none}}
 #sheet{position:absolute;left:0;top:0;transform-origin:0 0}
 #sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .pin{position:absolute;transform:translate(-50%,-50%) scale(var(--unzoom,1));border:0;border-radius:5px;padding:2px 7px;background:#ffd166;color:#0d1f3c;font-size:12px;font-weight:700;white-space:nowrap}
@@ -60,6 +69,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 h2{font-size:19px;line-height:1.2;margin:10px 0 2px}
 .note{color:var(--soft);font-size:13px;margin:2px 0 10px}
 .note a{color:var(--blue)}
+#list .maps{display:block;margin-bottom:6px}
 h3{font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:600}
 .back{background:none;border:0;padding:6px 0;color:var(--blue)}
 .row{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0}
@@ -85,6 +95,7 @@ h3{font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:600}
 <main id="stage">
   <canvas id="map" role="img" aria-label="3D map of Emory research buildings. The list beside it has the same content."></canvas>
   <header><h1>Emory research buildings</h1><p>Drag to move, scroll to zoom, click a building to open it. Blue is research, green is hospital or clinic.</p></header>
+  <div id="slices" hidden></div>
   <div id="plan" hidden><div id="sheet"></div><p id="stamp"></p><div id="tray"></div></div>
   <div class="tools">
     <label id="pullbox">Pull floors apart <input id="pull" type="range" min="0" max="100" value="0"></label>
@@ -389,6 +400,20 @@ function hipRoof(shape, z, tile, hit){
   faces.push({path: polygon(ridge.map(p => project(p[0], p[1], z + 3.4)), tile.roof, tile.edge), ...hit});
 }
 
+/* HSRB II's shared atrium: four ledges around one opening, repeated at each level. */
+function atriumRing(shape, z){
+  const raw = D.shapes.find(x => x.id === shape.id).p, a = raw[10], b = raw[9];
+  const tilt = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(tilt), s = Math.sin(tilt);
+  const at = (rx, ry, deg) => {
+    const x = rx * Math.cos(deg * Math.PI / 180), y = ry * Math.sin(deg * Math.PI / 180);
+    return project(shape.cx + x * c - y * s, shape.cy + x * s + y * c, z);
+  };
+  for (const start of [8, 98, 188, 278]){
+    const steps = [...Array(9).keys()].map(k => start + k * 9.25);
+    polygon(steps.map(d => at(19, 11, d)).concat(steps.slice().reverse().map(d => at(13, 7, d))), "rgba(232,244,251,.82)", "#fff");
+  }
+}
+
 /* The building from outside: stone walls, window bands, red tile roof, as on the Emory health sciences campus. */
 function exterior(shape, b){
   const stone = {roof: "#e6ddcb", wall: "#dfd3ba", wall2: "#b9aa8c", edge: "rgba(60,48,32,.35)"};
@@ -407,6 +432,28 @@ function exterior(shape, b){
     prism(part, h, h + 0.9, stone, hit);
     hipRoof(part, h + 0.9, tile, hit);
   }
+  if (b.key === "hsrb2") atriumRing(shape, h);
+}
+
+const slices = document.getElementById("slices");
+let fan = false;
+/* Every floor of the open building, laid out side by side; pick one to open it. */
+function showSlices(){
+  const b = selected ? byKey[selected] : null, open = !!(fan && b && b.floors && floor === null);
+  document.body.classList.toggle("fan", open);
+  slices.hidden = !open;
+  slices.textContent = "";
+  if (!open) return;
+  b.floors.slice().reverse().forEach((level, i) => {
+    const plan = D.plans[selected]?.[level] || sketch(selected, level);
+    const people = peopleIn(selected).filter(l => l.f === level).length;
+    const card = el("button", "", {type: "button", className: "slice"});
+    card.style.animationDelay = i * 45 + "ms";
+    card.append(el("img", "", {src: plan.img, alt: ""}), el("b", floorName(level) + (people ? ", " + people + (people > 1 ? " people" : " person") : "")),
+      el("span", plan.sketch ? "Sketch, rooms made up" : plan.predicted ? "Predicted layout" : plan.borrowed ? "Floor " + plan.drawn + " drawing reused" : "Published drawing"));
+    card.onclick = () => choose(selected, level);
+    slices.append(card);
+  });
 }
 
 function draw(){
@@ -444,6 +491,7 @@ function draw(){
         ctx.globalAlpha = alpha;
         for (const part of massing(shape, b.key, level))
           prism(part, z, z + FLOOR_M * 0.8, level === floor ? chosen : holo, {key: b.key, floor: level});
+        if (b.key === "hsrb2" && level >= 2) atriumRing(shape, z + FLOOR_M * 0.8);
         const left = Math.min(...shape.p.map(p => project(p[0], p[1], z)[0]));
         const at = [Math.max(50, left - 46), project(shape.cx, shape.cy, z)[1]];
         const n = peopleIn(b.key).filter(l => l.f === level).length;
@@ -509,6 +557,8 @@ function choose(key, level, pickedRoom){
     return;
   }
   room = null;
+  /* a second click on the open building fans its floors out */
+  fan = !changed && level === null && floor === null && !!byKey[key]?.floors && !fan;
   const next = level === undefined ? null : level;
   /* picking the floor already shown brings the whole stack back */
   floor = !changed && next !== null && next === floor ? null : next;
@@ -555,6 +605,7 @@ function personRow(l, showBuilding){
 function render(){
   list.textContent = "";
   showPlan();
+  showSlices();
   const words = q.value.trim().toLowerCase();
   if (words){
     const hits = D.labs.filter(l => l.n.toLowerCase().includes(words));
@@ -582,6 +633,11 @@ function render(){
   list.append(back, el("h2", b.label), el("p", everyone.length + " people placed here." + (b.guess ? " The number of floors is a guess." : "") + (b.square ? " The square marks the location, not the building's real shape." : "") + (b.far ? " It is off the main campus." : ""), {className: "note"}));
   const maps = el("a", "Open in Google Maps", {href: "https://www.google.com/maps/search/?api=1&query=" + b.at.join(","), target: "_blank", rel: "noopener", className: "maps"});
   list.append(maps);
+  if (b.floors){
+    const all = el("button", fan ? "Back to the building" : "See every floor", {type: "button", className: "back"});
+    all.onclick = () => { if (floor !== null) choose(selected, null); fan = !fan; render(); };
+    list.append(all);
+  }
   let shown = everyone;
   if (b.floors){
     const bar = el("div", "", {className: "floors"});
@@ -698,7 +754,7 @@ slide.addEventListener("input", () => {
 });
 pull.addEventListener("input", () => { if (floor !== null) view.z = floorZ(floor); draw(); });
 q.addEventListener("input", render);
-document.getElementById("reset").onclick = () => { q.value = ""; slid = 0; slide.value = 0; selected = null; floor = null; room = null; render(); flyTo({...home}); };
+document.getElementById("reset").onclick = () => { q.value = ""; slid = 0; slide.value = 0; fan = false; selected = null; floor = null; room = null; render(); flyTo({...home}); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 new ResizeObserver(resize).observe(canvas);
 render();
