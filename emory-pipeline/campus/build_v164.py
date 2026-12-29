@@ -103,12 +103,6 @@ def other_plans():
                 "img": img, "ratio": round(width / height, 4), "rooms": {}, "borrowed": floor != drawn,
                 "labels": HSRB2_AREAS if key == "hsrb2" else [],
                 "drawn": drawn, "title": title, "url": url}
-    predicted = folder / "hsrb2_predicted.svg"
-    if predicted.exists():
-        img = "data:image/svg+xml;base64," + base64.b64encode(predicted.read_bytes()).decode()
-        for floor in (2, 3, 4, 5, 6):
-            plans.setdefault("hsrb2", {})[str(floor)] = {"img": img, "ratio": round(1323 / 900, 4), "rooms": {},
-                                                        "predicted": True, "labels": []}
     return plans
 
 

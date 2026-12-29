@@ -369,7 +369,7 @@ planBox.addEventListener("wheel", e => {
     return;
   }
   const box = planBox.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
-  const k = Math.min(6, Math.max(0.7, sheetAt.k * Math.exp(-e.deltaY * 0.0015)));
+  const k = Math.min(6, Math.max(0.15, sheetAt.k * Math.exp(-e.deltaY * 0.0015)));
   sheetAt = {x: x - (x - sheetAt.x) * k / sheetAt.k, y: y - (y - sheetAt.y) * k / sheetAt.k, k};
   placeSheet();
 }, {passive: false});
@@ -400,20 +400,6 @@ function hipRoof(shape, z, tile, hit){
   faces.push({path: polygon(ridge.map(p => project(p[0], p[1], z + 3.4)), tile.roof, tile.edge), ...hit});
 }
 
-/* HSRB II's shared atrium: four ledges around one opening, repeated at each level. */
-function atriumRing(shape, z){
-  const raw = D.shapes.find(x => x.id === shape.id).p, a = raw[10], b = raw[9];
-  const tilt = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(tilt), s = Math.sin(tilt);
-  const at = (rx, ry, deg) => {
-    const x = rx * Math.cos(deg * Math.PI / 180), y = ry * Math.sin(deg * Math.PI / 180);
-    return project(shape.cx + x * c - y * s, shape.cy + x * s + y * c, z);
-  };
-  for (const start of [8, 98, 188, 278]){
-    const steps = [...Array(9).keys()].map(k => start + k * 9.25);
-    polygon(steps.map(d => at(19, 11, d)).concat(steps.slice().reverse().map(d => at(13, 7, d))), "rgba(232,244,251,.82)", "#fff");
-  }
-}
-
 /* The building from outside: stone walls, window bands, red tile roof, as on the Emory health sciences campus. */
 function exterior(shape, b){
   const stone = {roof: "#e6ddcb", wall: "#dfd3ba", wall2: "#b9aa8c", edge: "rgba(60,48,32,.35)"};
@@ -432,7 +418,6 @@ function exterior(shape, b){
     prism(part, h, h + 0.9, stone, hit);
     hipRoof(part, h + 0.9, tile, hit);
   }
-  if (b.key === "hsrb2") atriumRing(shape, h);
 }
 
 const slices = document.getElementById("slices");
@@ -491,7 +476,6 @@ function draw(){
         ctx.globalAlpha = alpha;
         for (const part of massing(shape, b.key, level))
           prism(part, z, z + FLOOR_M * 0.8, level === floor ? chosen : holo, {key: b.key, floor: level});
-        if (b.key === "hsrb2" && level >= 2) atriumRing(shape, z + FLOOR_M * 0.8);
         const left = Math.min(...shape.p.map(p => project(p[0], p[1], z)[0]));
         const at = [Math.max(50, left - 46), project(shape.cx, shape.cy, z)[1]];
         const n = peopleIn(b.key).filter(l => l.f === level).length;
