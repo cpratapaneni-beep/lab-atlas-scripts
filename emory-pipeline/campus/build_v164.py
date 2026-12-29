@@ -66,11 +66,45 @@ def roads():
     return sorted(out, key=lambda road: road["w"])
 
 
+def drawing(path):
+    raw = path.read_bytes()
+    width, height = (int.from_bytes(raw[i:i + 4], "big") for i in (16, 20))
+    return "data:image/png;base64," + base64.b64encode(raw).decode(), width, height
+
+
+# area names read off the HSRB II figure, as percent of its width and height
+HSRB2_AREAS = [["Classroom and workplace", 52, 27.8], ["Landscaped terrace", 78.1, 31.6], ["Social hub", 56, 42.3],
+               ["PI lab neighbourhood", 30.1, 76.2], ["Innovation labs", 62.1, 70.7], ["Incubator", 80.6, 64.6]]
+
+
+def other_plans():
+    """Published drawings without room numbers, if extract_more_plans.py has been run."""
+    folder = HERE / "data" / "floorplans"
+    plans = {}
+    # (building, file, floor drawn, floors shown, link text, link)
+    for key, name, drawn, floors, title, url in (
+        ("whitehead", "whitehead_3.png", 3, range(2, 9), "a 2005 laboratory case study",
+         "https://docs.nlr.gov/docs/fy05osti/36993.pdf"),
+        ("hsrb2", "hsrb2_1.png", 1, (1,), "a 2025 award article",
+         "https://www.sefalabs.com/assets/docs/White-Papers/Lab-of-The-Year-Articles/"
+         "2025%20-%20SEFA%20LOY%20Emory%20University%5EJ%20HSRB-II%20Article.pdf"),
+    ):
+        if not (folder / name).exists():
+            continue
+        img, width, height = drawing(folder / name)
+        for floor in floors:
+            plans.setdefault(key, {})[str(floor)] = {
+                "img": img, "ratio": round(width / height, 4), "rooms": {}, "borrowed": floor != drawn,
+                "labels": HSRB2_AREAS if key == "hsrb2" else [],
+                "drawn": drawn, "title": title, "url": url}
+    return plans
+
+
 def floor_plans():
     """Drawings and room positions, if extract_plans.py has been run. Floor 4 has no own drawing."""
     folder = HERE / "data" / "floorplans"
     if not (folder / "rooms.json").exists():
-        return {}
+        return other_plans()
     rooms = json.loads((folder / "rooms.json").read_text(encoding="utf-8"))
     plans = {}
     for floor in (1, 2, 3, 4):
@@ -80,8 +114,10 @@ def floor_plans():
         at = {(f"{name[0]}{floor}{name[2:]}" if floor == 4 else name): [round(x / width * 100, 2), round(y / height * 100, 2)]
               for name, (x, y) in rooms[str(drawn)].items()}
         plans[str(floor)] = {"img": "data:image/png;base64," + base64.b64encode(raw).decode(), "ratio": round(width / height, 4),
-                             "rooms": at, "borrowed": drawn != floor}
-    return {"hsrb1": plans}
+                             "rooms": at, "borrowed": drawn != floor, "drawn": drawn,
+                             "labels": [[name, *spot] for name, spot in at.items()],
+                             "title": "a Pediatrics floor plan", "url": "https://pedsresearch.org/_files/HSRB_FloorPlans.pdf"}
+    return {"hsrb1": plans, **other_plans()}
 
 
 def campus_data():
