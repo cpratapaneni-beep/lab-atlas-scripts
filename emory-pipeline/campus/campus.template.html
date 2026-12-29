@@ -87,7 +87,8 @@ h3{font-size:13px;color:var(--soft);margin:16px 0 0;font-weight:600}
   <header><h1>Emory research buildings</h1><p>Drag to move, scroll to zoom, click a building to open it. Blue is research, green is hospital or clinic.</p></header>
   <div id="plan" hidden><div id="sheet"></div><p id="stamp"></p><div id="tray"></div></div>
   <div class="tools">
-    <label id="pullbox">Pull floors apart <input id="pull" type="range" min="0" max="100" value="60"></label>
+    <label id="pullbox">Pull floors apart <input id="pull" type="range" min="0" max="100" value="0"></label>
+    <label id="slidebox">Slide left or right <input id="slide" type="range" min="-100" max="100" value="0"></label>
     <button id="reset" type="button">Back to map</button>
     <button id="wheel" type="button" aria-pressed="false">Scroll to move</button>
     <span class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Heights are approximate.</span>
@@ -172,6 +173,19 @@ function prism(shape, z0, z1, colors, hit){
   for (const w of walls){
     const path = polygon([project(w.a[0], w.a[1], z0), project(w.b[0], w.b[1], z0), project(w.b[0], w.b[1], z1), project(w.a[0], w.a[1], z1)], w.shade ? colors.wall2 : colors.wall, colors.edge);
     if (hit) faces.push({path, ...hit});
+    for (let n = 0; n < (colors.windows || 0); n++){
+      const z = z0 + (z1 - z0) * (n + 0.55) / colors.windows;
+      const at = t => project(w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t, z);
+      const from = at(0.05), to = at(0.95);
+      ctx.lineWidth = Math.max(1.2, (z1 - z0) / colors.windows * scale() * 0.5);
+      ctx.strokeStyle = w.shade ? "#27496b" : "#33608a";
+      ctx.setLineDash([Math.max(2.5, scale() * 2), Math.max(1.5, scale() * 1.2)]);
+      ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...to); ctx.stroke();
+      /* a thin glint along the top of each pane */
+      ctx.lineWidth = Math.max(0.6, ctx.lineWidth * 0.18); ctx.strokeStyle = "rgba(190,232,255,.75)";
+      ctx.beginPath(); ctx.moveTo(from[0], from[1] - scale() * 0.45); ctx.lineTo(to[0], to[1] - scale() * 0.45); ctx.stroke();
+      ctx.setLineDash([]);
+    }
   }
   const top = polygon(shape.p.map(p => project(p[0], p[1], z1)), colors.roof, colors.edge);
   if (hit) faces.push({path: top, ...hit});
@@ -248,9 +262,10 @@ function sketch(key, level){
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
     + `<clipPath id="c"><polygon points="${outline}"/></clipPath>`
-    + `<g clip-path="url(#c)" fill="none" stroke="#7fd4ff" stroke-width="1.6" stroke-opacity=".75">${lines.join("")}</g>`
-    + `<polygon points="${outline}" fill="none" stroke="#7fd4ff" stroke-width="9" stroke-linejoin="round"/>`
-    + `<polygon points="${outline}" fill="none" stroke="#0a162a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+    + `<polygon points="${outline}" transform="translate(8 12)" fill="#02060d" opacity=".5"/>`
+    + `<polygon points="${outline}" fill="#17304f"/>`
+    + `<g clip-path="url(#c)" fill="#2c6f86" fill-opacity=".38" stroke="#9fd8ec" stroke-width="1.2" stroke-opacity=".55">${lines.join("")}</g>`
+    + `<polygon points="${outline}" fill="none" stroke="#cfe9f7" stroke-width="4" stroke-linejoin="round"/></svg>`;
   const made = {img: "data:image/svg+xml," + encodeURIComponent(svg), ratio: W / H, rooms: {}, sketch: true};
   sketches.set(id, made);
   return made;
@@ -289,6 +304,7 @@ function showPlan(){
   sheet.textContent = "";
   tray.textContent = "";
   stamp.textContent = plan.sketch ? "Sketch on the real outline. The rooms drawn here are made up."
+    : plan.predicted ? "Predicted layout from photos and the architect's description. Not a real floor plan."
     : plan.borrowed && !Object.keys(plan.rooms).length ? "Floor " + plan.drawn + " drawing, shown for " + floorName(floor).toLowerCase() : "";
   sheet.append(el("img", "", {src: plan.img, alt: "Floor plan of " + byKey[selected].label + ", " + floorName(floor), draggable: false}));
   const taken = new Set(roomsOn(selected, floor).map(([name]) => roomKey(name)));
@@ -347,6 +363,52 @@ planBox.addEventListener("wheel", e => {
   placeSheet();
 }, {passive: false});
 
+/* HSRB II: a full-width base floor, then two towers either side of the atrium (read from the level 1 figure
+   and the architect's description; the split is by proportion, not surveyed). Other buildings are one block. */
+function massing(shape, key, level){
+  if (key !== "hsrb2" || level < 2) return [shape];
+  const toward = (a, t) => [a[0] + (shape.cx - a[0]) * t, a[1] + (shape.cy - a[1]) * t];
+  const raw = D.shapes.find(x => x.id === shape.id).p;
+  const tower = (ids, t) => footprint({id: shape.id, h: shape.h, p: ids.map(i => raw[i]).concat(ids.slice().reverse().map(i => toward(raw[i], t)))});
+  return [tower([11, 10, 9], 0.6), tower([12, 13, 0], 0.55)];
+}
+
+/* A pitched roof: each eave edge rises to a smaller copy of the outline, which closes the top. */
+function hipRoof(shape, z, tile, hit){
+  const eave = shape.p, ridge = eave.map(p => [p[0] + (shape.cx - p[0]) * 0.34, p[1] + (shape.cy - p[1]) * 0.34]);
+  const slopes = eave.map((a, i) => {
+    const j = (i + 1) % eave.length, b = eave[j];
+    return {a, b, c: ridge[j], d: ridge[i], far: depth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), turned: Math.atan2(b[1] - a[1], b[0] - a[0])};
+  }).sort((m, n) => n.far - m.far);
+  for (const f of slopes){
+    const lit = (Math.sin(f.turned + view.yaw) + 1) / 2;
+    const path = polygon([project(f.a[0], f.a[1], z), project(f.b[0], f.b[1], z), project(f.c[0], f.c[1], z + 3.4), project(f.d[0], f.d[1], z + 3.4)],
+      `hsl(12 ${46 + lit * 8}% ${32 + lit * 20}%)`, tile.edge);
+    faces.push({path, ...hit});
+  }
+  faces.push({path: polygon(ridge.map(p => project(p[0], p[1], z + 3.4)), tile.roof, tile.edge), ...hit});
+}
+
+/* The building from outside: stone walls, window bands, red tile roof, as on the Emory health sciences campus. */
+function exterior(shape, b){
+  const stone = {roof: "#e6ddcb", wall: "#dfd3ba", wall2: "#b9aa8c", edge: "rgba(60,48,32,.35)"};
+  const tile = {roof: "#bd6046", wall: "#a14a33", wall2: "#85392a", edge: "rgba(70,24,12,.55)"};
+  const hit = {key: b.key, floor: null}, above = b.floors.filter(f => f > 0).length;
+  const base = b.key === "hsrb2" ? 1 : above, h = FLOOR_M * above;
+  /* lawn and a soft shadow so the building sits on something */
+  const ground = (grow, dx, dy, fill) => polygon(shape.p.map(p => project(shape.cx + (p[0] - shape.cx) * grow + dx, shape.cy + (p[1] - shape.cy) * grow + dy, 0)), fill);
+  ground(1.3, 0, 0, "rgba(92,150,118,.16)");
+  ground(1.06, 5, -6, "rgba(0,4,10,.45)");
+  prism(shape, 0, FLOOR_M * base, {...stone, windows: base}, hit);
+  const parts = b.key === "hsrb2" ? massing(shape, b.key, 2) : [shape];
+  parts.sort((m, n) => depth(n.cx, n.cy) - depth(m.cx, m.cy));
+  for (const part of parts){
+    if (above > base) prism(part, FLOOR_M * base, h, {...stone, windows: above - base}, hit);
+    prism(part, h, h + 0.9, stone, hit);
+    hipRoof(part, h + 0.9, tile, hit);
+  }
+}
+
 function draw(){
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   const plain = {roof: v("--roof"), wall: v("--wall"), wall2: v("--wall2"), edge: v("--line")};
@@ -371,14 +433,17 @@ function draw(){
   document.body.classList.toggle("holo", !!selected);
   if (selected){
     const b = byKey[selected], shape = centre(b);
-    if (b.floors){
+    if (b.floors && floor === null && pull.value < 15){
+      exterior(shape, b);
+    } else if (b.floors){
       const gap = pull.value / 100 * 11, labels = [];
       for (const level of b.floors){
         const z = floorZ(level);
         const alpha = level === floor ? 1 : 1 - view.iso;
         if (alpha < 0.02) continue;
         ctx.globalAlpha = alpha;
-        prism(shape, z, z + FLOOR_M * 0.8, level === floor ? chosen : holo, {key: b.key, floor: level});
+        for (const part of massing(shape, b.key, level))
+          prism(part, z, z + FLOOR_M * 0.8, level === floor ? chosen : holo, {key: b.key, floor: level});
         const left = Math.min(...shape.p.map(p => project(p[0], p[1], z)[0]));
         const at = [Math.max(50, left - 46), project(shape.cx, shape.cy, z)[1]];
         const n = peopleIn(b.key).filter(l => l.f === level).length;
@@ -437,6 +502,7 @@ function flyTo(target){
 
 function choose(key, level, pickedRoom){
   const changed = key !== selected;
+  slid = 0; document.getElementById("slide").value = 0;
   if (pickedRoom !== undefined && !changed && level === floor){
     room = room === pickedRoom ? null : pickedRoom;
     render(); draw();
@@ -532,6 +598,8 @@ function render(){
     const plan = planFor();
     if (plan?.sketch)
       list.append(el("p", "No published drawing of this floor was found. The outline is the building's real footprint; everything inside it is an illustration.", {className: "note"}));
+    else if (plan?.predicted)
+      list.append(el("p", "No published drawing of this floor was found. This is a prediction from the level 1 drawing, atrium photographs and the architect's description of the two towers. Wall and room positions are not measured.", {className: "note"}));
     else if (plan){
       const numbered = Object.keys(plan.rooms).length > 0;
       const note = el("p", "Drawing from ", {className: "note"});
@@ -616,9 +684,21 @@ canvas.addEventListener("wheel", e => {
   } else view.zoom = Math.min(12, Math.max(0.6, view.zoom * Math.exp(-e.deltaY * 0.0012)));
   draw();
 }, {passive: false});
+const slide = document.getElementById("slide");
+let slid = 0;
+slide.addEventListener("input", () => {
+  const step = (slide.value - slid) / 100 * size.w;
+  slid = +slide.value;
+  if (planFor()){ sheetAt.x -= step; placeSheet(); return; }
+  cancelAnimationFrame(anim);
+  touched = true;
+  const k = scale();
+  view.x += step / k * Math.cos(view.yaw); view.y -= step / k * Math.sin(view.yaw);
+  draw();
+});
 pull.addEventListener("input", () => { if (floor !== null) view.z = floorZ(floor); draw(); });
 q.addEventListener("input", render);
-document.getElementById("reset").onclick = () => { q.value = ""; selected = null; floor = null; room = null; render(); flyTo({...home}); };
+document.getElementById("reset").onclick = () => { q.value = ""; slid = 0; slide.value = 0; selected = null; floor = null; room = null; render(); flyTo({...home}); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 new ResizeObserver(resize).observe(canvas);
 render();

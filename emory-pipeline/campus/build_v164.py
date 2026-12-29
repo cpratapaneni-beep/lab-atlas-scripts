@@ -77,6 +77,12 @@ HSRB2_AREAS = [["Classroom and workplace", 52, 27.8], ["Landscaped terrace", 78.
                ["PI lab neighbourhood", 30.1, 76.2], ["Innovation labs", 62.1, 70.7], ["Incubator", 80.6, 64.6]]
 
 
+def best(path):
+    """The tinted copy of a drawing, when tint_plans.py has made one."""
+    tinted = path.with_name(path.stem + "_tint.png")
+    return tinted if tinted.exists() else path
+
+
 def other_plans():
     """Published drawings without room numbers, if extract_more_plans.py has been run."""
     folder = HERE / "data" / "floorplans"
@@ -91,12 +97,18 @@ def other_plans():
     ):
         if not (folder / name).exists():
             continue
-        img, width, height = drawing(folder / name)
+        img, width, height = drawing(best(folder / name))
         for floor in floors:
             plans.setdefault(key, {})[str(floor)] = {
                 "img": img, "ratio": round(width / height, 4), "rooms": {}, "borrowed": floor != drawn,
                 "labels": HSRB2_AREAS if key == "hsrb2" else [],
                 "drawn": drawn, "title": title, "url": url}
+    predicted = folder / "hsrb2_predicted.svg"
+    if predicted.exists():
+        img = "data:image/svg+xml;base64," + base64.b64encode(predicted.read_bytes()).decode()
+        for floor in (2, 3, 4, 5, 6):
+            plans.setdefault("hsrb2", {})[str(floor)] = {"img": img, "ratio": round(1323 / 900, 4), "rooms": {},
+                                                        "predicted": True, "labels": []}
     return plans
 
 
@@ -109,7 +121,7 @@ def floor_plans():
     plans = {}
     for floor in (1, 2, 3, 4):
         drawn = 3 if floor == 4 else floor
-        raw = (folder / f"hsrb1_{drawn}.png").read_bytes()
+        raw = best(folder / f"hsrb1_{drawn}.png").read_bytes()
         width, height = (int.from_bytes(raw[i:i + 4], "big") for i in (16, 20))
         at = {(f"{name[0]}{floor}{name[2:]}" if floor == 4 else name): [round(x / width * 100, 2), round(y / height * 100, 2)]
               for name, (x, y) in rooms[str(drawn)].items()}
