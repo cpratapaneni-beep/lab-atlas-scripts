@@ -15,7 +15,7 @@ import pathlib
 from buildings import ROWS
 
 HERE = pathlib.Path(__file__).parent
-ATLAS_NAME = "Emory_Lab_Atlas_v164_full.html"
+ATLAS_NAME = "Emory_Lab_Atlas_v167_full.html"
 LAT0, LON0 = 33.7955, -84.3215
 CONTEXT_METRES = 700
 # Published floor counts: HSRB II has six floors above two lower levels. Other buildings use
