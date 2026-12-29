@@ -128,26 +128,22 @@ class Places:
         if slot is None:
             slot = self.seen[(person_id, building)] = {
                 "id": person_id, "name": self.people[person_id]["n"], "building": building,
-                "floor": None, "floors": collections.Counter(), "rooms": collections.Counter(), "date": "", "source": "",
+                "floor": None, "room": "", "best": (), "date": "", "source": "",
                 "from": "", "papers": set()}
-        if floor is not None:
-            slot["floors"][floor] += 1
-            if room:
-                slot["rooms"][(floor, room)] += 1
         if kind == "paper":
             slot["papers"].add(ref)
         # Directory and profile pages describe today; they outrank any paper. Newest paper otherwise.
         rank = {"": 0, "paper": 1, "registry": 2, "clinic": 3, "profile": 4, "directory": 5}
-        if rank[kind] > rank[slot["from"]] or (kind == slot["from"] and date >= slot["date"]):
-            slot.update(date=date, source=source, **{"from": kind})
+        # Floor and room always come from the one source the row links to, never from another.
+        best = (rank[kind], floor is not None, bool(room), date)
+        if best >= slot["best"]:
+            slot.update(best=best, floor=floor, room=room if floor is not None else "",
+                        date=date, source=source, **{"from": kind})
 
     def rows(self):
         out = []
         for slot in self.seen.values():
-            floors = slot.pop("floors")
-            slot["floor"] = floors.most_common(1)[0][0] if floors else None
-            rooms = slot.pop("rooms")
-            slot["room"] = next((room for (floor, room), _ in rooms.most_common() if floor == slot["floor"]), "")
+            del slot["best"]
             slot["papers"] = len(slot["papers"])
             out.append(slot)
         return sorted(out, key=lambda row: (row["building"], row["name"]))

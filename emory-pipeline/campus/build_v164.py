@@ -171,7 +171,7 @@ def atlas_page(page):
                "window.addEventListener('hashchange', applyHash);\n"
                "function openPersonFromHash(){\n"
                "  const found = /^#person-(\\d+)$/.exec(location.hash);\n"
-               "  if(found && PIS[+found[1]]) openProfile(+found[1]);\n"
+               "  if(found && PIS[+found[1]]){ openProfile(+found[1]); history.replaceState(null, '', location.pathname + location.search); }\n"
                "}\n"
                "window.addEventListener('hashchange', openPersonFromHash);", "person link")
     page = sub(page, "if(startView && startView !== 'atlas') go(startView, true);",

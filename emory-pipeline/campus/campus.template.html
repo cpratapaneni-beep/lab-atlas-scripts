@@ -590,9 +590,11 @@ function render(){
   list.textContent = "";
   showPlan();
   showSlices();
-  const words = q.value.trim().toLowerCase();
+  /* accents are ignored on both sides, so "Munoz" finds "Muñoz" */
+  const plain = text => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const words = plain(q.value.trim());
   if (words){
-    const hits = D.labs.filter(l => l.n.toLowerCase().includes(words));
+    const hits = D.labs.filter(l => plain(l.n).includes(words));
     list.append(el("p", hits.length ? hits.length + " found" : "No one by that name is placed in a building yet.", {className: "note"}));
     hits.slice(0, 80).forEach(l => list.append(personRow(l, true)));
     return;
@@ -661,6 +663,7 @@ function resize(){
   canvas.width = size.w * size.dpr; canvas.height = size.h * size.dpr;
   fitHome();
   if (!touched && !selected) view = {...home};
+  drawnPlan = null; showPlan();
   draw();
 }
 
