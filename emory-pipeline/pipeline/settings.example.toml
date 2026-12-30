@@ -1,0 +1,208 @@
+# Copy to settings.local.toml, then replace every placeholder email.
+# Input/output paths are relative to this file. Bundled examples stay in pipeline/.
+# Credentials are optional private files; never paste their contents here.
+
+[paths]
+page = "../data/publications/v116_pubfix/in/page_pubs_v115.json"
+audit = "../data/publications/v116_pubfix/in/confirmed_publication_evidence_audit.csv"
+metadata = "../data/publications/v116_pubfix/out_final/pubmeta.json"
+unindexed = "../data/publications/v116_pubfix/out_final/pubs_v116.json"
+review116 = "../data/publications/v116_pubfix/review"
+review117 = "../data/publications/v117_pubfix/review"
+checkpoint = "../data/publications/v117_pubfix/out/pubs_v117_kili.json"
+reference = "../data/publications/v117_pubfix/out/pubs_v117.json"
+cache = "../data/cache/publications"
+cache_sources = ["../data/publications/v116_pubfix/cache", "../data/publications/v117_pubfix/cache", "../data/publications/v117_pubfix/linkcache"]
+output = "../data/out/publications"
+
+[http]
+user_agent = "LabAtlas-refresh/1.0 (mailto:YOUR_EMAIL@example.edu)"
+mailto = "YOUR_EMAIL@example.edu"
+ncbi_key_file = "../data/private/ncbi_api_key.txt"
+openalex_key_file = "../data/private/openalex_api_key.txt"
+ncbi_rate = 3.0
+ncbi_key_rate = 9.0
+crossref_rate = 5.0
+openalex_rate = 5.0
+other_rate = 3.0
+timeout = 30
+retries = 3
+heartbeat = 500
+
+[matching]
+fuzzy_similarity = 0.92
+year_window = 2
+query_cut = 250
+minimum_title = 20
+truncated_minimum = 150
+inherited_title_cut = 190
+
+[policy]
+duplicate_year_window = 1
+orcid_affiliation_overlap = 1
+orcid_minimum_pass_ratio = 0.5
+preprint_length_ratio = 0.85
+coauthor_minimum_verified = 10
+coauthor_year_margin = 3
+empty_glued_title_minimum = 10
+arxiv_minimum_words = 4
+
+[execution]
+workers = 3
+pubmed_workers = 8
+abstract_sample = 30
+
+[example]
+start = "12_extra_abstract_rules"
+directory = "example"
+
+[master]
+identity_guard = true  # a record that looks like two people fails the run
+identity_evidence = ["../data/links/cache"]  # fetch caches or zips: directory records and profile pages
+identity_roster = ""  # optional CSV name,emails: identities before any merge
+identity_reviewed = ""  # optional CSV record,code,evidence: findings cleared with written evidence
+namesake_registry = ""  # Optional reviewed CSV; automatic registration works without it.
+alias_evidence = ""  # Optional evidence rows: alias, netid, source, evidence.
+namesake_author_evidence = ""  # Optional tier.py authors.jsonl (pmid, au); relative to pipeline/.
+fail_namesake_flag_fraction = 0.5
+fail_author_mismatch_fraction = 0.2
+page = "../data/page/Emory_Lab_Atlas_v118.html"
+output = "../data/out/master"
+decisions = "../data/out/master_decisions"
+example_directory = "example/master"
+publication_settings = "settings.local.toml"
+identity_map = ""
+warn_drop_fraction = 0.02
+fail_drop_fraction = 0.1
+
+[master.sidecars]
+
+[source]
+
+[source.directories]
+oxford_directory = true  # Oxford College faculty from app.oxford.emory.edu (lib/oxford.py)
+emory_cs_math_directory = true  # Computer Science and Mathematics faculty pages (lib/emory_cs_math.py)
+host = "local"
+enabled = true
+collector_root = "../data/collectors/kili_workbench_emory-lab-atlas-scraper/emory-lab-atlas-scraper"
+raw = "../data/inputs/master/directories.jsonl"
+request_interval = 1.0
+user_agent = "LabAtlas-refresh/1.0 (mailto:YOUR_EMAIL@example.edu)"
+estimated_requests = "15000-30000 plus directory discovery"
+estimated_runtime = "5-12 hours (serial polite profile requests)"
+timeout_seconds = 172800
+gdbbs_faculty_url = "https://biomed.emory.edu/static/gdbbs-faculty.json"
+gdbbs_students_url = "https://biomed.emory.edu/static/gdbbs-students.json"
+gdbbs_programs = false  # true: also record PhD program memberships (review file gdbbs_review.json)
+duplicate_decision_files = ["../data/publications/v117_pubfix/review/duplicate_people_candidates.csv"]
+degree_decision_files = []
+recipes = ["run.py data functions only; no page finalizer or automatic merges", "SOM public API current staff / title / emeritus", "rescrape_emeritus_profiles.py data functions", "GDBBS faculty + student feed ID consistency (no UI build/verify)"]
+
+[source.directories.nicknames]
+eddie = "edward"
+ed = "edward"
+cindy = "cynthia"
+laurie = "laura"
+bob = "robert"
+rob = "robert"
+bill = "william"
+will = "william"
+liz = "elizabeth"
+beth = "elizabeth"
+mike = "michael"
+jim = "james"
+joe = "joseph"
+tom = "thomas"
+dave = "david"
+dan = "daniel"
+sam = "samuel"
+ben = "benjamin"
+matt = "matthew"
+don = "donald"
+ken = "kenneth"
+ron = "ronald"
+jon = "jonathan"
+tim = "timothy"
+chris = "christopher"
+steve = "steven"
+nick = "nicholas"
+alex = "alexander"
+kate = "katherine"
+kathy = "katherine"
+jen = "jennifer"
+sue = "susan"
+
+[source.grants]
+host = "local"
+enabled = true
+collector = "reporter"  # lib/nih_reporter.py; remove to run the collector tree at collector_root instead
+min_active_projects = 300  # reporter: fewer active projects than this stops the run
+# nih_run_now, auto_approve and collector_root below apply to the collector tree only.
+collector_root = "../data/collectors/kili_workbench_emory-lab-atlas-scraper/emory-lab-atlas-scraper"
+raw = "../data/inputs/master/grants.jsonl"
+request_interval = 1.05
+nih_run_now = 0
+auto_approve = true  # approve NIH profiles by rule (Emory grant, unique match); see lib/nih_auto_approve.py
+user_agent = "LabAtlas-refresh/1.0 (mailto:YOUR_EMAIL@example.edu)"
+estimated_requests = "under 100: Emory/CHOA projects, last six fiscal years"
+estimated_runtime = "a few minutes"
+timeout_seconds = 604800
+recipes = ["RePORTER projects/search by organisation and fiscal year", "unique name-compatible Emory NIH profile only; other matches go to grants_review.csv"]
+
+[source.publications]
+host = "local"
+enabled = true
+collector = "pubmed"  # Own-email/ORCID-proven additions; name-only matches stay for review.
+since_year = 0
+only_records = []
+collector_root = "../data/collectors/kili_workbench_atlas_misc/scripts"
+audit_root = "../data/collectors/kili_emory_pubmed_run/emory_pubmed_run"
+names = "../data/collectors/kili_workbench_atlas_misc/school_of_medicine_pubmed_input.xlsx"
+name_column = "Name"
+raw = "../data/inputs/master/publications.jsonl"
+request_interval = 1.0
+user_agent = "LabAtlas-refresh/1.0 (mailto:YOUR_EMAIL@example.edu)"
+estimated_requests = "about one per person plus one per 200 papers"
+estimated_runtime = "about an hour for a few hundred people; several hours for everyone"
+timeout_seconds = 1209600
+relink_unlinked = false
+audit_export = "confirmed_publication_evidence_audit.csv"
+# Legacy audited collector only: supply reviewed argv arrays before selecting it instead of pubmed.
+audit_commands = []
+recipes = ["esearch by own email or full name at Emory", "efetch author lists", "propose only email/ORCID-proven papers"]
+
+[source.mentors]
+host = "local"
+enabled = true
+raw = "../data/inputs/master/mentors.jsonl"
+collector_root = "../data/mentors"
+request_interval = 1.0
+user_agent = "LabAtlas-refresh/1.0 (mailto:YOUR_EMAIL@example.edu)"
+estimated_requests = "local PDFs + public ETD listing/item pages (up to configured cap)"
+estimated_runtime = "minutes for PDFs; hours for a large honors collection"
+timeout_seconds = 86400
+etd_host = "etd.library.emory.edu"
+etd_seed_urls = ["https://etd.library.emory.edu/catalog?f%5Bsubmitting_type_sim%5D%5B%5D=Honors+Thesis&locale=en&per_page=100"]
+etd_max_pages = 10000
+etd_cache = "../data/cache/etd"
+recipes = ["build_v90.py extract_pdf only, with pypdf; never match_pis name joins or build HTML", "new cache-first ETD honors advisor collector; robots.txt; 1 request/s; human review required"]
+
+[[source.mentors.symposium_pdfs]]
+path = "../data/mentors/sources/sure_2021_abstract_booklet.pdf"
+url = "https://college.emory.edu/undergraduate-research/_documents/Symposia/Summer%202021%20Abstract%20Booklet.pdf"
+
+[[source.mentors.symposium_pdfs]]
+path = "../data/mentors/sources/spring_2026_symposium_abstracts.pdf"
+url = ""
+
+[source.links]
+host = "local"
+enabled = true
+collector_root = "../data/links"
+raw = "../data/inputs/master/links.jsonl"
+request_interval = 1.0
+user_agent = "LabAtlas-refresh/1.0 (mailto:YOUR_EMAIL@example.edu)"
+estimated_requests = "10000+; uncached roster URLs and sitemap candidates"
+estimated_runtime = "3-12 hours; existing cache may shorten this"
+timeout_seconds = 172800
+recipes = ["export roster.csv from current baseline IDs/emails", "scrape_v97.py fetch -> parse (identity_review.csv)", "scrape_nonsom.py; retain unresolved/rejected/source evidence"]
